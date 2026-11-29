@@ -60,10 +60,21 @@ const mobileAlt = mobileHeroImage?.asset?.url ? imageAlt(mobileHeroImage) : desk
       <button
         type="button"
         data-hero-playback
+        data-hero-icon-controls
+        data-playing="false"
         hidden
-        class="absolute z-10 bottom-6 left-6 md:bottom-12 md:left-12 rounded bg-black/70 px-4 py-2 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+        class="hero-playback absolute inset-0 z-10 w-full h-full"
         aria-label="Play background video"
-      >Play video</button>
+      >
+        <span class="hero-playback-icon" aria-hidden="true">
+          <svg class="hero-play-icon" viewBox="0 0 24 24" width="28" height="28" fill="currentColor" focusable="false">
+            <path d="M8 4v16l13-8z" />
+          </svg>
+          <svg class="hero-pause-icon" viewBox="0 0 24 24" width="28" height="28" fill="currentColor" focusable="false">
+            <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
+          </svg>
+        </span>
+      </button>
     </>
   )}
 </section>
@@ -71,6 +82,30 @@ const mobileAlt = mobileHeroImage?.asset?.url ? imageAlt(mobileHeroImage) : desk
 <style>
   .hero-still { object-position: var(--hero-position); }
   .hero-video { object-position: center; }
+  .hero-playback { display: grid; place-items: center; color: white; cursor: pointer; }
+  .hero-playback[hidden] { display: none; }
+  .hero-playback-icon {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.5);
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3));
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 250ms ease;
+  }
+  .hero-playback[data-playing="false"] .hero-playback-icon,
+  .hero-playback[data-feedback] .hero-playback-icon,
+  .hero-playback:focus-visible .hero-playback-icon { opacity: 1; }
+  .hero-playback[data-playing="true"] .hero-play-icon,
+  .hero-playback[data-playing="false"] .hero-pause-icon { display: none; }
+  .hero-playback:focus-visible {
+    outline: 2px solid white;
+    outline-offset: -6px;
+    box-shadow: inset 0 0 0 8px rgba(0, 0, 0, 0.4);
+  }
   /* Keep the responsive photograph beneath the video throughout its fade-in. */
   @media (max-width: 767.98px) {
     .hero-still { object-position: var(--mobile-hero-position); }

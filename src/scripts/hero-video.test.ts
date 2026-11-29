@@ -36,8 +36,12 @@ class Video extends Element {
   }
 }
 
-function environment({ blocked = false, reducedMotion = false } = {}) {
+function environment({ blocked = false, reducedMotion = false, iconControls = false } = {}) {
   const video = new Video(), button = new Element();
+  if (iconControls) {
+    button.setAttribute("data-hero-icon-controls", "");
+    button.textContent = "icons";
+  }
   video.rejectPlayback = blocked;
   const desktop = Object.assign(new EventTarget(), { matches: true });
   const reduced = Object.assign(new EventTarget(), { matches: reducedMotion });
@@ -51,7 +55,7 @@ function environment({ blocked = false, reducedMotion = false } = {}) {
     matchMedia: (query: string) => query.includes("reduced-motion") ? reduced : desktop,
   })) Object.defineProperty(globalThis, key, { configurable: true, value });
   const dispose = initHeroVideo(root as unknown as HTMLElement)!;
-  return { video, button, root, reduced, document, dispose };
+  return { video, button, root, desktop, reduced, document, dispose };
 }
 
 test("the photograph remains visible until a video frame is ready, then video fades in", () => {
@@ -108,4 +112,66 @@ test("navigation removes playback listeners and hides any previous video frame",
   env.video.paused = false;
   env.video.dispatchEvent(new Event("playing"));
   assert.equal(env.video.classes.has("opacity-0"), true);
+});
+
+test("project controls preserve icons and toggle playback with accessible action labels", () => {
+  const env = environment({ iconControls: true });
+  assert.equal(env.button.attributes.get("data-playing"), "true");
+  assert.equal(env.button.attributes.get("aria-label"), "Pause background video");
+  const click = new Event("click");
+  let stopped = false;
+  click.stopPropagation = () => { stopped = true; };
+  env.button.dispatchEvent(click);
+  assert.equal(stopped, true);
+  assert.equal(env.video.paused, true);
+  assert.equal(env.button.attributes.get("data-playing"), "false");
+  assert.equal(env.button.attributes.get("aria-label"), "Play background video");
+  env.button.dispatchEvent(new Event("click"));
+  assert.equal(env.video.paused, false);
+  assert.equal(env.button.attributes.get("data-playing"), "true");
+  assert.equal(env.button.attributes.get("aria-label"), "Pause background video");
+  assert.equal(env.button.textContent, "icons");
+  env.dispose();
+});
+
+test("project click and tap feedback expires, survives pointerleave and clears on navigation", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const env = environment({ iconControls: true });
+  env.button.dispatchEvent(new Event("click"));
+  env.button.dispatchEvent(new Event("click"));
+  assert.equal(env.button.hasAttribute("data-feedback"), true);
+  env.button.dispatchEvent(Object.assign(new Event("pointerleave"), { pointerType: "touch" }));
+  assert.equal(env.button.hasAttribute("data-feedback"), true);
+  t.mock.timers.tick(900);
+  assert.equal(env.button.hasAttribute("data-feedback"), false);
+  assert.equal(env.button.attributes.get("data-playing"), "true");
+  env.button.dispatchEvent(new Event("click"));
+  env.button.dispatchEvent(Object.assign(new Event("pointerleave"), { pointerType: "mouse" }));
+  assert.equal(env.button.hasAttribute("data-feedback"), true);
+  t.mock.timers.tick(900);
+  assert.equal(env.button.hasAttribute("data-feedback"), false);
+  assert.equal(env.button.attributes.get("data-playing"), "false");
+  env.button.dispatchEvent(new Event("click"));
+  env.document.dispatchEvent(new Event("astro:before-swap"));
+  assert.equal(env.button.hasAttribute("data-feedback"), false);
+  t.mock.timers.tick(900);
+});
+
+test("project controls follow responsive sources, including a video at only one breakpoint", () => {
+  const env = environment({ iconControls: true });
+  env.desktop.matches = false;
+  env.desktop.dispatchEvent(new Event("change"));
+  assert.equal(env.button.hidden, true);
+  assert.equal(env.video.paused, true);
+  env.root.dataset.mobileVideo = "mobile.mp4";
+  env.desktop.dispatchEvent(new Event("change"));
+  assert.equal(env.button.hidden, false);
+  assert.equal(env.video.attributes.get("src"), "mobile.mp4");
+  assert.equal(env.button.attributes.get("data-playing"), "true");
+  delete env.root.dataset.desktopVideo;
+  env.desktop.matches = true;
+  env.desktop.dispatchEvent(new Event("change"));
+  assert.equal(env.button.hidden, true);
+  assert.equal(env.video.paused, true);
+  env.dispose();
 });

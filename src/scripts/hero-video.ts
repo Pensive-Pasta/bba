@@ -17,10 +17,18 @@ export function initHeroVideo(root: HTMLElement) {
   let userPaused = false;
   let blocked = false;
   let generation = 0;
+  const iconControls = button.hasAttribute("data-hero-icon-controls");
+  let feedbackTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function clearFeedback() {
+    clearTimeout(feedbackTimer);
+    button!.removeAttribute("data-feedback");
+  }
 
   function label() {
     const playing = !video!.paused;
-    button!.textContent = playing ? "Pause video" : "Play video";
+    if (iconControls) button!.setAttribute("data-playing", String(playing));
+    else button!.textContent = playing ? "Pause video" : "Play video";
     button!.setAttribute("aria-label", playing ? "Pause background video" : "Play background video");
   }
 
@@ -99,7 +107,13 @@ export function initHeroVideo(root: HTMLElement) {
     if (event.target !== video && (event.target as HTMLSourceElement).src !== selected) return;
     showFallback();
   }, { ...options, capture: true });
-  button.addEventListener("click", () => {
+  button.addEventListener("click", (event) => {
+    if (iconControls) {
+      event.stopPropagation();
+      clearFeedback();
+      button.setAttribute("data-feedback", "");
+      feedbackTimer = setTimeout(clearFeedback, 900);
+    }
     userPaused = !video.paused;
     if (userPaused) {
       generation++;
@@ -122,6 +136,7 @@ export function initHeroVideo(root: HTMLElement) {
   }) : undefined;
   observer?.observe(root);
   const dispose = () => {
+    clearFeedback();
     observer?.disconnect();
     events.abort();
     unload();
