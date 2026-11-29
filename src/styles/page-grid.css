@@ -127,7 +127,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--site-gutter) 0;
-  padding-block: var(--page-header-gap) var(--site-gutter);
+  padding-block: var(--site-gutter);
   border-bottom: var(--grid-stroke) solid transparent;
   background-color: white;
   isolation: isolate;

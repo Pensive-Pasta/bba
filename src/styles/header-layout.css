@@ -43,13 +43,13 @@ html { scroll-padding-top: var(--site-header-height); }
 .page-header-margin-clearance {
   margin-top: var(--page-header-gap);
 }
-.page-header-clearance--home { --page-header-gap: 4.5rem; }
+.page-header-clearance--home { --page-header-gap: var(--site-gutter); }
 .page-header-clearance--contact { --page-header-gap: 3.75rem; }
 .page-header-clearance--project { --page-header-gap: 2.5rem; }
 .page-header-min-screen { min-height: max(0px, calc(100vh - var(--site-header-height))); }
 .page-header-min-dynamic { min-height: max(0px, calc(100dvh - var(--site-header-height))); }
 .page-header-min-intro { min-height: max(0px, calc(60vh - var(--site-header-height))); }
 @media (min-width: 768px) {
-  .page-header-clearance--home, .page-header-clearance--contact { --page-header-gap: 4rem; }
+  .page-header-clearance--contact { --page-header-gap: 4rem; }
   .page-header-clearance--project { --page-header-gap: 1.5rem; }
 }
