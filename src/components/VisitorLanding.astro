@@ -14,8 +14,7 @@ const hasVideo = Boolean(media.videos.desktop || media.videos.mobile);
       <source media="(max-width: 767.98px)" srcset={media.mobile.srcset || media.mobile.url} sizes="100vw" />
       <img src={media.desktop.url} srcset={media.desktop.srcset} sizes="100vw" alt={media.desktop.alt} decoding="async" fetchpriority="high" />
     </picture>
-    {hasVideo && <video class="landing-video opacity-0" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" />}
-    {hasVideo && <button type="button" data-hero-playback class="landing-playback" hidden aria-label="Play background video">Play video</button>}
+    {hasVideo && <video class="landing-video opacity-0" autoplay muted playsinline preload="none" aria-hidden="true" tabindex="-1" />}
   </div>
   <div class="landing-shading landing-shading--top" aria-hidden="true"></div>
   <div class="landing-shading landing-shading--bottom" aria-hidden="true"></div>
@@ -42,8 +41,8 @@ const hasVideo = Boolean(media.videos.desktop || media.videos.mobile);
       <p class="text-bodySecondary font-light md:text-bodyPrimary">
         <span>Oundle</span><span class="px-2 text-white" aria-hidden="true">•</span><span>Manchester</span>
       </p>
-      <button type="button" class="landing-entry text-bodySecondary font-light md:text-bodyPrimary" data-landing-entry aria-label="Click to enter the Butcher Bayley Architects website" aria-describedby="landing-heading">
-        <span>Click to enter</span>
+      <button type="button" class="landing-entry text-bodySecondary font-light md:text-bodyPrimary" data-landing-entry aria-label="Enter site: Butcher Bayley Architects" aria-describedby="landing-heading">
+        <span class="landing-entry-label"><span aria-hidden="true">&gt;</span> Enter site</span>
         <span class="landing-progress" aria-hidden="true"></span>
       </button>
     </div>

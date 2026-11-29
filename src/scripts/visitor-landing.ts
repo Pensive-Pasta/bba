@@ -1,7 +1,4 @@
-import { initHeroVideo } from "./hero-video.ts";
-
 type LandingWindow = Window & { __bbaLanding?: { entered: boolean; enter(): void } };
-export const landingEntryDelay = 3500;
 
 export function setupVisitorLanding() {
   const overlay = document.querySelector<HTMLElement>("[data-bba-landing-overlay]");
@@ -17,24 +14,28 @@ export function setupVisitorLanding() {
   background.forEach((element) => { element.inert = true; });
   const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
   const media = overlay.querySelector<HTMLElement>("[data-landing-media]");
-  const disposeVideo = media ? initHeroVideo(media) : undefined;
+  const video = media?.querySelector<HTMLVideoElement>("video");
   entry.focus({ preventScroll: true });
   let exiting = false;
-  let entryTimer: ReturnType<typeof setTimeout> | undefined;
+  let progressFrame = 0;
   let fadeTimer: ReturnType<typeof setTimeout> | undefined;
   const restore = () => {
-    clearTimeout(entryTimer);
+    events.abort();
+    cancelAnimationFrame(progressFrame);
     clearTimeout(fadeTimer);
-    disposeVideo?.();
+    if (video) {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    }
     background.forEach((element, index) => { element.inert = inertStates[index]; });
     document.documentElement.removeAttribute("data-bba-landing");
     overlay.remove();
-    events.abort();
   };
   const enter = () => {
-    if (exiting) return;
+    if (exiting || signal.aborted) return;
     exiting = true;
-    clearTimeout(entryTimer);
+    cancelAnimationFrame(progressFrame);
     (window as LandingWindow).__bbaLanding?.enter();
     document.documentElement.setAttribute("data-bba-landing", "leaving");
     overlay.classList.add("is-exiting");
@@ -56,11 +57,7 @@ export function setupVisitorLanding() {
     else fadeTimer = setTimeout(complete, 310); // Keep the existing 300ms fade.
   };
   entry.addEventListener("click", enter, { signal });
-  overlay.addEventListener("click", (event) => {
-    // Keep the existing click-anywhere entry without swallowing video controls.
-    if (event.target instanceof HTMLElement && event.target.closest("button")) return;
-    enter();
-  }, { signal });
+  overlay.addEventListener("click", enter, { signal });
   overlay.addEventListener("keydown", (event) => {
     if (event.key === "Escape") { event.preventDefault(); enter(); return; }
     if (event.key !== "Tab") return;
@@ -75,9 +72,49 @@ export function setupVisitorLanding() {
     restore();
   }, { once: true, signal });
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) enter();
-  else {
-    overlay.style.setProperty("--landing-entry-delay", `${landingEntryDelay}ms`);
-    overlay.setAttribute("data-landing-active", "");
-    entryTimer = setTimeout(enter, landingEntryDelay);
+  else if (video && media) {
+    const desktop = matchMedia("(min-width: 768px)");
+    let generation = 0;
+    const updateProgress = () => {
+      const progress = Number.isFinite(video.duration) && video.duration > 0 ? video.currentTime / video.duration : 0;
+      overlay.style.setProperty("--landing-progress", String(Math.min(1, Math.max(0, progress))));
+    };
+    const trackProgress = () => {
+      updateProgress();
+      if (!exiting) progressFrame = requestAnimationFrame(trackProgress);
+    };
+    const play = () => {
+      if (exiting || document.hidden) return;
+      const attempt = generation;
+      void video.play().catch(() => { if (attempt === generation && !exiting) enter(); });
+    };
+    const selectSource = () => {
+      if (exiting) return;
+      const source = (desktop.matches ? media.dataset.desktopVideo : media.dataset.mobileVideo) || "";
+      if (!source) { enter(); return; }
+      if (video.getAttribute("src") !== source) {
+        generation++;
+        video.classList.add("opacity-0");
+        video.muted = true;
+        video.src = source;
+        updateProgress();
+      }
+      play();
+    };
+    video.addEventListener("playing", () => { if (!exiting) video.classList.remove("opacity-0"); }, { signal });
+    video.addEventListener("timeupdate", updateProgress, { signal });
+    video.addEventListener("ended", () => {
+      overlay.style.setProperty("--landing-progress", "1");
+      enter();
+    }, { signal });
+    video.addEventListener("error", enter, { signal });
+    desktop.addEventListener("change", selectSource, { signal });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) video.pause();
+      else play();
+    }, { signal });
+    selectSource();
+    if (!exiting) trackProgress();
   }
+  else enter();
 }
