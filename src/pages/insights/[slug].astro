@@ -88,7 +88,8 @@ const articleJsonLd = {
     { name: insight.title, path: `/insights/${slug}/` },
   ]}
 >
-  <article class="site-frame pb-20">
+  <bba-editorial-gallery class="block">
+  <article class="site-frame">
     <div class="insight-introduction page-grid-header">
       <header class="insight-information focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
         tabindex="0" role="region" aria-labelledby="insight-title">
@@ -106,6 +107,10 @@ const articleJsonLd = {
       <ContentBlock blocks={body} startIndex={introduction.length} />
     </div>}
   </article>
+  </bba-editorial-gallery>
+  <script>
+    import "../../scripts/editorial-gallery";
+  </script>
 </BaseLayout>
 
 <style>
@@ -135,6 +140,11 @@ const articleJsonLd = {
   .insight-editorial :global(.content-block-row > section) {
     margin-bottom: 0;
     padding-bottom: var(--site-gutter);
+  }
+  .insight-introduction:last-child,
+  .insight-editorial :global(.content-block-row:last-child) {
+    background-image: none;
+    border-bottom: 0;
   }
   @media (min-width: 768px) {
     .insight-introduction { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -80,10 +80,10 @@ const ogImage = resolveSeoImage(seo?.ogImage);
         {email && (
           <>
             <dt class="font-medium">Email:</dt>
-            <dd class="font-bold text-xl min-w-0 [overflow-wrap:anywhere]">
+            <dd class="font-normal text-lg md:text-xl min-w-0 [overflow-wrap:anywhere]">
               <a
                 href={`mailto:${email}`}
-                class="border-b border-primary hover:opacity-70 transition-opacity"
+                class="underline underline-offset-4 decoration-2 hover:opacity-70 transition-opacity"
               >
                 {email}
               </a>
@@ -93,10 +93,10 @@ const ogImage = resolveSeoImage(seo?.ogImage);
         {phones.map(({ label, number }) => number && (
           <>
             <dt class="font-medium">{label}:</dt>
-            <dd class="font-bold text-xl min-w-0 [overflow-wrap:anywhere]">
+            <dd class="font-normal text-lg md:text-xl min-w-0 [overflow-wrap:anywhere]">
               <a
                 href={telephoneHref(number)}
-                class="hover:opacity-70 transition-opacity"
+                class="underline underline-offset-4 decoration-2 hover:opacity-70 transition-opacity"
               >
                 {number}
               </a>

@@ -47,7 +47,9 @@ const widthClass = hasLarge ? "md:w-[65vw]" : "md:w-1/2";
               aria-label={alt ? `Enlarge image: ${alt}` : "Enlarge image"}
               class="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
               <img
-                src={img.asset?.url}
+                src={slide?.thumbnail || img.asset.url}
+                srcset={slide?.srcset}
+                sizes={img.size === "large" ? "(min-width: 768px) 65vw, 100vw" : "(min-width: 768px) 50vw, 100vw"}
                 alt={alt}
                 width={img.asset.metadata?.dimensions?.width}
                 height={img.asset.metadata?.dimensions?.height}

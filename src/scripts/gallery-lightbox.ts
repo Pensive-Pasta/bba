@@ -1,9 +1,6 @@
 import PhotoSwipeLightbox from "photoswipe/lightbox";
 import { galleryTapAction } from "./gallery-lightbox-actions";
 
-const captionText = (element?: HTMLElement) =>
-  element?.closest("figure")?.querySelector("figcaption")?.textContent?.trim() || "";
-
 export function createGalleryLightbox(gallery: HTMLElement) {
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const lightbox = new PhotoSwipeLightbox({
@@ -17,29 +14,8 @@ export function createGalleryLightbox(gallery: HTMLElement) {
     showAnimationDuration: reducedMotion ? 0 : 200,
     hideAnimationDuration: reducedMotion ? 0 : 200,
     zoomAnimationDuration: reducedMotion ? 0 : 200,
-    paddingFn: (viewport, item) => ({
-      top: 48, left: 16, right: 16,
-      bottom: captionText(item.element) ? Math.min(viewport.y * 0.25, 180) + 32 : 32,
-    }),
-  });
-  lightbox.on("uiRegister", () => {
-    lightbox.pswp?.ui?.registerElement({
-      name: "bba-caption",
-      order: 9,
-      isButton: false,
-      appendTo: "root",
-      onInit: (element, pswp) => {
-        element.setAttribute("role", "status");
-        element.setAttribute("aria-live", "polite");
-        element.tabIndex = 0;
-        const update = () => {
-          element.textContent = captionText(pswp.currSlide?.data.element);
-          element.hidden = !element.textContent;
-        };
-        pswp.on("change", update);
-        update();
-      },
-    });
+    // Equal padding keeps every image centred.
+    padding: { top: 48, bottom: 48, left: 16, right: 16 },
   });
   lightbox.init();
   return lightbox;

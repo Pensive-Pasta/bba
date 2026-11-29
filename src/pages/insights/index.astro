@@ -18,7 +18,7 @@ const insightPage = await sanity.fetch(getInsightPageQuery);
 const introduction = normaliseText(insightPage?.description);
 const insights = (await sanity.fetch(getInsightsQuery)).filter((insight: Insight) => isPublicInsight(insight));
 // Use the complete published dataset, before any category/search filtering.
-const categories = ["news", "projects", "thinking"].filter((type) =>
+const categories = ["projects", "news", "thinking"].filter((type) =>
   insights.some((insight: Insight) => insight.type === type)
 );
 const filterTypes = categories.length > 1 ? ["all", ...categories] : [];
@@ -44,7 +44,7 @@ const ogImage = resolveSeoImage(insightPage?.seo?.ogImage);
   ]}
 >
   <section id="insights-page" class="">
-    <div class="page-header-min-screen">
+    <div class="min-h-[max(0px,calc(80vh_-_var(--site-header-height)))]">
       <div class="page-grid-header site-frame">
         <div class="page-grid-lead">
           <h1 class="text-2xl md:text-4xl">

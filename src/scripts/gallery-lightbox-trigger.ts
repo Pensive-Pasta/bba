@@ -2,6 +2,8 @@ import type PhotoSwipeLightbox from "photoswipe/lightbox";
 
 // Shared lazy loading and teardown for the scrolling and editorial galleries.
 export function attachGalleryLightbox(gallery: HTMLElement, signal: AbortSignal) {
+  // A page-level editorial gallery owns images across its nested content blocks.
+  if (gallery.parentElement?.closest("bba-editorial-gallery")) return () => {};
   let lightbox: PhotoSwipeLightbox | undefined;
   let opening = false;
   gallery.addEventListener("click", async (event) => {

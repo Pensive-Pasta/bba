@@ -39,8 +39,8 @@ const formattedDate = new Date(publishedAt)
       <img src="/icons/arrow-up-right.svg" alt="" aria-hidden="true" class="arrow w-6 mt-1" />
     </div>
     <div class="flex flex-col mt-auto font-light overflow-hidden">
-      <span class="text-sm uppercase mt-1 tracking-wide">#{type === "thinking" ? "perspectives" : type}</span>
-      <time class="text-sm" datetime={new Date(publishedAt).toISOString()}>{formattedDate}</time>
+      <span class="text-sm md:text-xl">#{type === "thinking" ? "perspectives" : type}</span>
+      <time class="text-sm md:text-xl" datetime={new Date(publishedAt).toISOString()}>{formattedDate}</time>
     </div>
   </div>
 </a>
