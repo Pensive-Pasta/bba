@@ -6,7 +6,7 @@ export interface HeroImage {
   asset?: {
     altText?: string;
     url?: string;
-    metadata?: { dimensions?: { width: number; height: number } };
+    metadata?: { dimensions?: { width: number; height: number }; lqip?: string };
   } | null;
 }
 

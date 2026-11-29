@@ -58,14 +58,14 @@ export const getHomePageQuery = `*[_type == "homePage"][0]{
     defined(postCode) && postCode != ""]{_id, postCode},
   landingHeading,
   landingText,
-  heroImage{ altText, decorative, crop, hotspot, asset->{ url, altText, metadata{ dimensions{ width, height } } } },
+  heroImage{ altText, decorative, crop, hotspot, asset->{ url, altText, metadata{ lqip, dimensions{ width, height } } } },
   "heroVideo": heroVideo.asset->{ url, mimeType },
-  mobileHeroImage{ altText, decorative, crop, hotspot, asset->{ url, altText, metadata{ dimensions{ width, height } } } },
+  mobileHeroImage{ altText, decorative, crop, hotspot, asset->{ url, altText, metadata{ lqip, dimensions{ width, height } } } },
   "mobileHeroVideo": mobileHeroVideo.asset->{ url, mimeType },
   "landingFallbackProject": *[_type == "project" && slug.current == "copper-house" && coalesce(excludeFromHomepage, false) == false][0]{
     title,
     postCode,
-    heroImage{ altText, decorative, crop, hotspot, asset->{ url, altText, metadata{ dimensions{ width, height } } } }
+    heroImage{ altText, decorative, crop, hotspot, asset->{ url, altText, metadata{ lqip, dimensions{ width, height } } } }
   },
   featuredPage{
     pageTitle,
@@ -95,8 +95,9 @@ export const getCaseStudiesQuery = `*[${caseStudyCondition}]{${projectSummaryPro
 export const getProjectBySlugQuery = `
 *[${caseStudyCondition} && slug.current == $slug][0]{
   ${projectSummaryProjection},
+  heroImage{ altText, decorative, crop, hotspot, asset->{ url, altText, metadata{ lqip, dimensions{ width, height } } } },
   "altText": heroImage.altText,
-  mobileHeroImage{ altText, decorative, crop, hotspot, asset->{ url, altText, metadata{ dimensions{ width, height } } } },
+  mobileHeroImage{ altText, decorative, crop, hotspot, asset->{ url, altText, metadata{ lqip, dimensions{ width, height } } } },
   "mobileHeroVideo": mobileHeroVideo.asset->{ url, mimeType },
   seo{
     metaTitle,

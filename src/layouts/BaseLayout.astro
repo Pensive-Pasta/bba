@@ -28,6 +28,7 @@ const {
   hideFooter = false,
   hideCookieConsent = false,
   mainClass = "",
+  heroImages,
 } = Astro.props;
 
 const siteOrigin = Astro.site?.toString();
@@ -107,6 +108,14 @@ const structuredData = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <script is:inline data-astro-rerun set:html={landingSession} />
     <script is:inline set:html={homeProjectGrid} />
+    {heroImages && <>
+      {heroImages.desktop.url && <link rel="preload" as="image" href={heroImages.desktop.url}
+        imagesrcset={heroImages.desktop.srcset} imagesizes="100vw"
+        media="(min-width: 768px)" fetchpriority="high" />}
+      {heroImages.mobile.url && <link rel="preload" as="image" href={heroImages.mobile.url}
+        imagesrcset={heroImages.mobile.srcset} imagesizes="100vw"
+        media="(max-width: 767.98px)" fetchpriority="high" />}
+    </>}
     <Seo
       title={title}
       description={description}

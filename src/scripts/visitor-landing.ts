@@ -1,3 +1,5 @@
+import { setupVideoReveal } from "./hero-video";
+
 type LandingWindow = Window & { __bbaLanding?: { entered: boolean; enter(): void } };
 
 export function setupVisitorLanding() {
@@ -75,6 +77,7 @@ export function setupVisitorLanding() {
   else if (video && media) {
     const desktop = matchMedia("(min-width: 768px)");
     let generation = 0;
+    const hideVideo = setupVideoReveal(video, signal, () => !exiting && !document.hidden);
     const updateProgress = () => {
       const progress = Number.isFinite(video.duration) && video.duration > 0 ? video.currentTime / video.duration : 0;
       overlay.style.setProperty("--landing-progress", String(Math.min(1, Math.max(0, progress))));
@@ -94,14 +97,13 @@ export function setupVisitorLanding() {
       if (!source) { enter(); return; }
       if (video.getAttribute("src") !== source) {
         generation++;
-        video.classList.add("opacity-0");
+        hideVideo();
         video.muted = true;
         video.src = source;
         updateProgress();
       }
       play();
     };
-    video.addEventListener("playing", () => { if (!exiting) video.classList.remove("opacity-0"); }, { signal });
     video.addEventListener("timeupdate", updateProgress, { signal });
     video.addEventListener("ended", () => {
       overlay.style.setProperty("--landing-progress", "1");

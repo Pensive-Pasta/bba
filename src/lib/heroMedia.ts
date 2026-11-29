@@ -34,6 +34,30 @@ export function heroImage(image?: HeroImage | null, fallback = "") {
   return { url: url.toString(), position: `${x * 100}% ${y * 100}%`, x, y };
 }
 
+// Share responsive delivery and Sanity's inline preview between full-screen heroes.
+export function responsiveHeroImage(image?: HeroImage | null, fallback = "") {
+  const resolved = image?.asset?.url ? heroImage(image) : { url: fallback, position: "50% 50%" };
+  const preview = image?.asset?.metadata?.lqip;
+  const result = { ...resolved, preview, srcset: undefined };
+  if (!image?.asset?.url) return result;
+  const url = new URL(resolved.url);
+  if (url.hostname !== "cdn.sanity.io" || !url.pathname.startsWith("/images/")) return result;
+  const rectWidth = Number(url.searchParams.get("rect")?.split(",")[2]);
+  const nativeWidth = rectWidth || image.asset.metadata?.dimensions?.width || 2560;
+  const maximum = Math.max(1, Math.min(2560, nativeWidth));
+  const imageUrl = (width: number) => {
+    const sized = new URL(url);
+    sized.searchParams.set("w", String(width));
+    return sized.toString();
+  };
+  const widths = [...[480, 768, 1024, 1440, 1920, 2560].filter((width) => width < maximum), maximum];
+  return {
+    ...result,
+    url: imageUrl(Math.min(1920, maximum)),
+    srcset: widths.map((width) => `${imageUrl(width)} ${width}w`).join(", "),
+  };
+}
+
 export function squareProjectImage(image?: HeroImage | null, fallback = "") {
   const media = heroImage(image, fallback);
   if (!media.url) return undefined;

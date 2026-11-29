@@ -9,10 +9,10 @@ const hasVideo = Boolean(media.videos.desktop || media.videos.mobile);
 
 <section data-bba-landing-overlay role="dialog" aria-modal="true" aria-labelledby="landing-heading" class="visitor-landing" tabindex="-1">
   <div class="landing-media" data-landing-media data-desktop-video={media.videos.desktop || undefined} data-mobile-video={media.videos.mobile || undefined}
-    style={`--landing-image-position: ${media.desktop.position}; --landing-mobile-position: ${media.mobile.position};`}>
+    style={`--landing-image-position: ${media.desktop.position}; --landing-mobile-position: ${media.mobile.position}; --landing-preview: ${media.desktop.preview ? `url("${media.desktop.preview}")` : "none"}; --landing-mobile-preview: ${media.mobile.preview ? `url("${media.mobile.preview}")` : "none"};`}>
     <picture>
       <source media="(max-width: 767.98px)" srcset={media.mobile.srcset || media.mobile.url} sizes="100vw" />
-      <img src={media.desktop.url} srcset={media.desktop.srcset} sizes="100vw" alt={media.desktop.alt} decoding="async" fetchpriority="high" />
+      <img src={media.desktop.url} srcset={media.desktop.srcset} sizes="100vw" alt={media.desktop.alt} loading="eager" decoding="async" fetchpriority="high" />
     </picture>
     {hasVideo && <video class="landing-video opacity-0" autoplay muted playsinline preload="none" aria-hidden="true" tabindex="-1" />}
   </div>

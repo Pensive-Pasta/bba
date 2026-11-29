@@ -5,6 +5,7 @@ import HomeProjectTile from "../components/HomeProjectTile.astro";
 
 import { sanity } from "../lib/sanityClient";
 import { getHomePageQuery } from "../lib/queries";
+import { landingMedia } from "../lib/landingMedia";
 import { normaliseText } from "../utils/normaliseText";
 import { homeProjectCandidates, homeProjectTiles } from "../lib/projects";
 import type { Project } from "../types/Project";
@@ -49,6 +50,7 @@ const ogImage = resolveSeoImage(home?.seo?.ogImage);
   description={metaDescription}
   ogImage={ogImage}
   breadcrumbs={[{ name: "Home", path: "/" }]}
+  heroImages={landingMedia(home)}
 >
   <VisitorLanding slot="landing" content={home} />
   <div

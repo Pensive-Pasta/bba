@@ -6,8 +6,9 @@ html[data-bba-landing] .visitor-landing { display: block; }
 html[data-bba-landing="open"] body > :not([data-bba-landing-overlay]):not(script):not(style) { visibility: hidden; }
 .visitor-landing.is-exiting { opacity: 0; pointer-events: none; }
 .landing-media, .landing-media picture, .landing-media img, .landing-video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.landing-media { background: #111 var(--landing-preview) var(--landing-image-position) / cover no-repeat; }
 .landing-media img { display: block; object-fit: cover; object-position: var(--landing-image-position); }
-.landing-media:has(.landing-video:not(.opacity-0)) picture { visibility: hidden; }
+/* Keep the still beneath the video, including while its first frame is presented. */
 .landing-video { object-fit: cover; pointer-events: none; }
 .landing-composition { pointer-events: none; padding-top: max(1.5rem, env(safe-area-inset-top)); padding-right: max(1rem, env(safe-area-inset-right)); padding-bottom: max(2rem, env(safe-area-inset-bottom)); padding-left: max(1rem, env(safe-area-inset-left)); }
 .landing-shading { position: absolute; pointer-events: none; }
@@ -25,7 +26,10 @@ html[data-bba-landing="open"] body > :not([data-bba-landing-overlay]):not(script
   .landing-shading--left { display: block; inset: 0 auto 0 0; width: 42vw; background: linear-gradient(to right, rgb(0 0 0 / .2), transparent); }
   .landing-shading--right { display: block; inset: 0 0 0 auto; width: 32vw; background: linear-gradient(to left, rgb(0 0 0 / .1), transparent); }
 }
-@media (max-width: 767.98px) { .landing-media img { object-position: var(--landing-mobile-position); } }
+@media (max-width: 767.98px) {
+  .landing-media { background-image: var(--landing-mobile-preview); background-position: var(--landing-mobile-position); }
+  .landing-media img { object-position: var(--landing-mobile-position); }
+}
 @media (prefers-reduced-motion: reduce) {
   .visitor-landing { transition: none; }
   .landing-progress { display: none; }

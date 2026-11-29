@@ -1,3 +1,32 @@
+// Keep the still underneath until playback has submitted a frame to the compositor.
+// Older browsers fall back to `playing` plus an available current frame.
+export function setupVideoReveal(video: HTMLVideoElement, signal: AbortSignal, canReveal: () => boolean) {
+  let frame: number | undefined;
+  const cancelFrame = () => {
+    if (frame !== undefined) video.cancelVideoFrameCallback(frame);
+    frame = undefined;
+  };
+  const hide = () => {
+    cancelFrame();
+    video.classList.add("opacity-0");
+  };
+  const ready = () => !signal.aborted && canReveal() && !video.paused && video.readyState >= 2;
+  const reveal = () => {
+    frame = undefined;
+    if (ready()) video.classList.remove("opacity-0");
+  };
+  video.addEventListener("playing", () => {
+    cancelFrame();
+    if (!ready()) return;
+    if (typeof video.requestVideoFrameCallback === "function") frame = video.requestVideoFrameCallback(reveal);
+    else reveal();
+  }, { signal });
+  video.addEventListener("pause", cancelFrame, { signal });
+  video.addEventListener("emptied", hide, { signal });
+  signal.addEventListener("abort", hide, { once: true });
+  return hide;
+}
+
 // Adopt the browser-selected source; keep one video across responsive changes.
 export function initHeroVideo(root: HTMLElement) {
   const video = root.querySelector<HTMLVideoElement>("video");
@@ -19,6 +48,9 @@ export function initHeroVideo(root: HTMLElement) {
   let generation = 0;
   const iconControls = button.hasAttribute("data-hero-icon-controls");
   let feedbackTimer: ReturnType<typeof setTimeout> | undefined;
+  const hideVideo = setupVideoReveal(video, events.signal, () =>
+    Boolean(selected) && !reduced.matches && !root.dataset.videoFallback &&
+    inView && !document.hidden && !userPaused && !blocked);
 
   function clearFeedback() {
     clearTimeout(feedbackTimer);
@@ -35,7 +67,7 @@ export function initHeroVideo(root: HTMLElement) {
   function unload() {
     generation++;
     video!.pause();
-    video!.classList.add("opacity-0");
+    hideVideo();
     const hasSource = video!.hasAttribute("src") || Boolean(video!.querySelector("source"));
     video!.removeAttribute("src");
     video!.querySelectorAll("source").forEach((source) => source.remove());
@@ -58,7 +90,7 @@ export function initHeroVideo(root: HTMLElement) {
       if (attempt !== generation) return;
       // Autoplay rejection keeps the photograph visible and a Play button.
       blocked = true;
-      video!.classList.add("opacity-0");
+      hideVideo();
       label();
     }
   }
@@ -76,23 +108,15 @@ export function initHeroVideo(root: HTMLElement) {
       generation++;
       video!.pause();
     } else void play();
-    revealFrame();
     label();
   }
 
-  function revealFrame() {
-    if (!selected || reduced.matches || root.dataset.videoFallback || video!.paused || video!.readyState < 2) return;
-    video!.classList.remove("opacity-0");
-  }
-
-  video.addEventListener("loadeddata", revealFrame, options);
   video.addEventListener("playing", () => {
     // A late event after a resize/preference change must not reveal stale media.
     if (!selected || reduced.matches || !inView || document.hidden || userPaused) {
       video.pause();
       return;
     }
-    revealFrame();
     label();
   }, options);
   video.addEventListener("pause", label, options);

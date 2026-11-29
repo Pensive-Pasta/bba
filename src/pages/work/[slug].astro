@@ -9,6 +9,7 @@ import ContentBlock from "../../components/ContentBlock.astro";
 import ProjectIntroduction from "../../components/ProjectIntroduction.astro";
 import Credits from "../../components/Credits.astro";
 import { projectIntroduction } from "../../lib/projectIntroduction";
+import { responsiveHeroImage } from "../../lib/heroMedia";
 import "../../styles/project-detail.css";
 import {
   portableTextToPlainText,
@@ -32,6 +33,9 @@ if (!projectInfo || !projectDetailHref(projectInfo)) {
 const { introduction, body, startIndex } = projectIntroduction(projectInfo.contentBlocks);
 const hasHero = Boolean(projectInfo.imageUrl || projectInfo.heroVideo?.url ||
   projectInfo.mobileHeroImage?.asset?.url || projectInfo.mobileHeroVideo?.url);
+const desktopImage = responsiveHeroImage(projectInfo.heroImage, projectInfo.imageUrl);
+const mobileImage = projectInfo.mobileHeroImage?.asset?.url
+  ? responsiveHeroImage(projectInfo.mobileHeroImage) : desktopImage;
 
 const seoTitle = resolveSeoTitle(projectInfo.seo?.metaTitle, `${projectInfo.title} | Work | ${SITE_TITLE_SUFFIX}`);
 const completion = projectInfo.credits?.find((credit: { label: string; value: string }) => credit.label === "Completion")?.value;
@@ -62,6 +66,7 @@ const ogImage = resolveSeoImage(
   description={seoDescription}
   ogImage={ogImage}
   ogImageAlt={projectInfo.seo?.ogImage?.asset?.url ? projectInfo.seo.ogImage.altText : projectInfo.altText}
+  heroImages={hasHero ? { desktop: desktopImage, mobile: mobileImage } : undefined}
   breadcrumbs={[
     { name: "Home", path: "/" },
     { name: "Work", path: "/work/" },

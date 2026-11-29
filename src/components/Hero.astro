@@ -1,5 +1,5 @@
 ---
-import { heroImage as resolveImage, heroVideos } from "../lib/heroMedia";
+import { responsiveHeroImage, heroVideos } from "../lib/heroMedia";
 import type { HeroImage, HeroVideo } from "../types/HeroMedia";
 import { imageAlt } from "../lib/imageAlt";
 
@@ -14,8 +14,8 @@ interface Props {
 
 const { image = "", alt = "", heroImage,
   heroVideo, mobileHeroImage, mobileHeroVideo } = Astro.props;
-const desktopImage = resolveImage(heroImage, image);
-const mobileImage = resolveImage(mobileHeroImage, desktopImage.url);
+const desktopImage = responsiveHeroImage(heroImage, image);
+const mobileImage = mobileHeroImage?.asset?.url ? responsiveHeroImage(mobileHeroImage) : desktopImage;
 // A missing mobile image must inherit the desktop focal position as well.
 const mobilePosition = mobileHeroImage?.asset?.url ? mobileImage.position : desktopImage.position;
 const videos = heroVideos(heroVideo, mobileHeroVideo, Boolean(mobileHeroImage?.asset?.url));
@@ -26,7 +26,7 @@ const mobileAlt = mobileHeroImage?.asset?.url ? imageAlt(mobileHeroImage) : desk
 
 <section
   class="relative overflow-hidden w-full bg-white bg-cover bg-center bg-blend-color-burn h-screen flex items-center justify-center mb-32"
-  style={`--hero-position: ${desktopImage.position}; --mobile-hero-position: ${mobilePosition};`}
+  style={`--hero-position: ${desktopImage.position}; --mobile-hero-position: ${mobilePosition}; --hero-preview: ${desktopImage.preview ? `url("${desktopImage.preview}")` : "none"}; --mobile-hero-preview: ${mobileImage.preview ? `url("${mobileImage.preview}")` : "none"};`}
   id="hero"
   data-hero-media
   data-desktop-video={videos.desktop || undefined}
@@ -36,9 +36,11 @@ const mobileAlt = mobileHeroImage?.asset?.url ? imageAlt(mobileHeroImage) : desk
 >
   {(desktopImage.url || mobileImage.url) && (
     <picture class="hero-picture absolute inset-0 block">
-      {mobileImage.url && <source media="(max-width: 767.98px)" srcset={mobileImage.url} />}
+      {mobileImage.url && <source media="(max-width: 767.98px)" srcset={mobileImage.srcset || mobileImage.url} sizes="100vw" />}
       <img
         src={desktopImage.url || mobileImage.url}
+        srcset={desktopImage.srcset}
+        sizes="100vw"
         alt={desktopAlt}
         class="hero-still w-full h-full object-cover"
         loading="eager"
@@ -80,6 +82,7 @@ const mobileAlt = mobileHeroImage?.asset?.url ? imageAlt(mobileHeroImage) : desk
 </section>
 
 <style>
+  .hero-picture { background: #111 var(--hero-preview) var(--hero-position) / cover no-repeat; }
   .hero-still { object-position: var(--hero-position); }
   .hero-video { object-position: center; }
   .hero-playback { display: grid; place-items: center; color: white; cursor: pointer; }
@@ -108,6 +111,7 @@ const mobileAlt = mobileHeroImage?.asset?.url ? imageAlt(mobileHeroImage) : desk
   }
   /* Keep the responsive photograph beneath the video throughout its fade-in. */
   @media (max-width: 767.98px) {
+    .hero-picture { background-image: var(--mobile-hero-preview); background-position: var(--mobile-hero-position); }
     .hero-still { object-position: var(--mobile-hero-position); }
   }
 </style>
