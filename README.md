@@ -34,6 +34,93 @@ cannot create a detail route.
 CMS publication reaches this static site on its next build; no deployment is performed by
 the metadata update scripts.
 
+## Google Analytics 4 and cookie consent
+
+The public GA4 measurement ID is `G-BFFV43RLQZ`, configured in
+`src/layouts/BaseLayout.astro`. No GA environment variable or dependency is needed.
+The former optional `PUBLIC_GA_MEASUREMENT_ID` setting is no longer used.
+
+The existing banner and footer **Cookie settings** button are retained. Preferences use
+the host-only `bba_cookie_consent` cookie (`accepted` or `rejected`), with a 180-day expiry,
+`Path=/`, `SameSite=Lax`, and `Secure` on HTTPS. Unknown/missing preferences show the banner
+and do not load Google scripts. Rejected preferences also never load GA. Accepted saved
+preferences resume analytics on the next eligible page load. If preference storage is
+blocked, acceptance fails closed and analytics stays off.
+
+`src/scripts/cookie-consent.ts` initialises the Google tag once per document, only after
+acceptance. There are no Google preconnects, tracking scripts, analytics requests, or
+consent-mode pings before acceptance. Advertising storage, advertising personalisation and
+Google signals are disabled. No GTM, custom events or manual page views are added.
+
+Withdrawing consent immediately sets Google's `ga-disable-G-BFFV43RLQZ` flag, discards
+queued commands and deletes root-path GA cookies at host-only, www and parent-domain
+scopes (`_ga`, `_ga_*` and legacy `_gid`, `_gat*`, `_gac_*`). The saved rejection is followed
+by a full reload, which unloads GA's timers/listeners; removing its script alone would
+not unload already-executed JavaScript. Reopening settings without changing the choice
+does not send another page view. Consent is also rechecked on Astro page loads, window
+focus and bfcache restoration.
+
+### Production and Netlify configuration
+
+Analytics requires all three checks:
+
+- A production build (`import.meta.env.PROD`, so `astro dev` stays off).
+- The existing deployment resolver selects `production`, with the canonical origin
+  exactly `https://www.wearebba.co.uk`. Netlify `CONTEXT` takes precedence over the
+  non-Netlify `BBA_DEPLOYMENT_ENV` fallback; Preview Servers always stay off.
+- The visitor's actual origin is exactly `https://www.wearebba.co.uk`. Even a copied
+  production build cannot track on localhost, Netlify URLs, staging or another port.
+
+Keep `PUBLIC_PRODUCTION_SITE_URL=https://www.wearebba.co.uk` in Netlify and keep the
+production custom domain configured there. Netlify supplies `CONTEXT`; no new Netlify
+variables or secrets are required. Retain the apex-to-www redirect. Branch deploys and
+Deploy Previews remain off even if they inherit production environment settings.
+
+### Page views and release verification
+
+The shared `BaseLayout` uses Astro `ClientRouter`, which navigates via the browser History
+API. GA4 enhanced measurement owns the initial page view and subsequent history page
+views, including project pages and back/forward navigation. The consent script never
+repeats `gtag('config', ...)` on `astro:page-load`, even if Astro removes the dynamic
+Google script element during a swap. In GA4 **Admin > Data streams > Web > Enhanced
+measurement > Page views > Show advanced settings**, keep **Page loads** and **Page
+changes based on browser history events** enabled. Enhanced measurement being enabled
+alone does not confirm that its individual history option is enabled.
+
+This follows [Google's recommended History API approach for SPAs](https://developers.google.com/analytics/devguides/collection/ga4/single-page-applications)
+and [Google's analytics opt-out flag](https://developers.google.com/tag-platform/security/guides/privacy).
+The existing initial-project-brief route deliberately omits the footer/banner. The controller
+is loaded by the shared layout, so saved acceptance is respected on direct entry there too;
+missing/rejected consent never loads GA. No change was made to that route's consent interface.
+
+Automated tests exercise first/return visits, acceptance/rejection, settings reopening,
+withdrawal while the tag is loading, cookie cleanup, consent expiry, Astro remounts and
+production/hostname guards. They inspect the script/command boundary using browser doubles;
+they do not execute Google's library or prove receipt in GA4. Run `npm run test`,
+`npm run check` and `npm run build`. There is no configured lint script.
+
+After deployment, use a fresh browser profile with DevTools Network open and **Preserve
+log** enabled. Filter for `googletagmanager`, `google-analytics`, and `collect`:
+
+1. With no saved preference, browse between pages: no Google analytics requests.
+2. Accept analytics: one `gtag/js?id=G-BFFV43RLQZ` load and one initial `page_view`.
+   In GA4 **Reports > Realtime**, confirm the visit appears.
+3. Navigate Work > a project > another page, then back/forward. Check one `page_view`
+   per route change with the correct location/referrer; GA can batch events into a request.
+   Opening cookie settings or accepting again must not add a page view.
+4. Reload with saved acceptance: analytics resumes. Start fresh and reject, then reload:
+   analytics remains absent and the banner stays dismissed.
+5. With analytics accepted, use **Cookie settings > Reject analytics**: the page reloads,
+   GA cookies disappear and no further analytics is sent. Previously sent requests remain
+   visible in Preserve log and cannot be recalled.
+6. Repeat acceptance on a Deploy Preview, branch/staging host and localhost: no analytics.
+
+For event-level inspection, connect a production browser session using Google's Tag
+Assistant, accept analytics, and inspect **Admin > Data display > DebugView**. Confirm
+`page_view` location/referrer as you navigate and standard enhanced measurement events.
+Debug mode is not enabled for normal visitors. Live receipt and Google's automatic-event
+behaviour must be confirmed after deployment; local tests deliberately send no live data.
+
 ## Pre-launch review — 25 November 2026
 
 The SEO pass added shared metadata defaults/overrides, correctly sized social images with

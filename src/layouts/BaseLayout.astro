@@ -95,7 +95,12 @@ const structuredData = [
 ];
 ---
 
-<html lang="en">
+<html
+  lang="en"
+  data-google-analytics-id="G-BFFV43RLQZ"
+  data-analytics-enabled={String(import.meta.env.PROD && import.meta.env.BBA_ANALYTICS_ENABLED === true)}
+  data-production-origin={normalizedSiteOrigin}
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -132,5 +137,9 @@ const structuredData = [
     </main>
     {!hideFooter && <Footer />}
     {!hideCookieConsent && <CookieConsent />}
+    <script>
+      import { initCookieConsent } from "../scripts/cookie-consent";
+      initCookieConsent();
+    </script>
   </body>
 </html>

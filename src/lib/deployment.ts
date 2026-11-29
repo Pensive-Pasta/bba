@@ -14,7 +14,12 @@ export function resolveDeployment(env: Environment) {
   if (context === "production" && env.URL && new URL(String(env.URL)).origin !== url.origin) {
     throw new Error("The production hosting URL disagrees with the canonical origin. Confirm the production domain/context instead of indexing a staging host.");
   }
-  return { siteOrigin: url.origin, allowIndexing: context === "production", context };
+  return {
+    siteOrigin: url.origin,
+    allowIndexing: context === "production",
+    allowAnalytics: context === "production" && url.origin === "https://www.wearebba.co.uk",
+    context,
+  };
 }
 
 export function pageRobots(allowIndexing: boolean, requested?: string) {
