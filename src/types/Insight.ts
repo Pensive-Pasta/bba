@@ -8,5 +8,6 @@ export interface Insight {
   };
   type: "news" | "projects" | "thinking";
   publishedAt: string;
+  actualPublishedAt?: string;
   contentBlocks?: ContentBlock[];
 }

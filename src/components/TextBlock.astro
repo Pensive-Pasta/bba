@@ -1,6 +1,6 @@
 ---
 import type { PortableTextBlock } from "@portabletext/types";
-import { toHTML } from "@portabletext/to-html";
+import { escapeHTML, toHTML, uriLooksSafe } from "@portabletext/to-html";
 
 interface Props {
   content: PortableTextBlock[];
@@ -23,6 +23,12 @@ const html = toHTML(content, {
     marks: {
       strong: ({ children }) =>
         `<strong class="font-bold">${children}</strong>`,
+      link: ({ children, value }) => {
+        const href = typeof value?.href === "string" ? value.href.trim() : "";
+        return href && uriLooksSafe(href)
+          ? `<a href="${escapeHTML(href)}" class="underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">${children}</a>`
+          : children;
+      },
     },
   },
 });

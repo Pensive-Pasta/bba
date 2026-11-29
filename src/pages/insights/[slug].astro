@@ -43,6 +43,7 @@ const seoOgImage = resolveSeoImage(
   findFirstImageUrl(insight.contentBlocks)
 );
 const publishedIso = new Date(insight.publishedAt).toISOString();
+const actualPublishedIso = new Date(insight.actualPublishedAt || insight.publishedAt).toISOString();
 const modifiedIso = new Date(insight._updatedAt || insight.publishedAt).toISOString();
 const articleUrl = canonicalUrl(`/insights/${slug}/`, Astro.site!.toString());
 const articleJsonLd = {
@@ -52,7 +53,7 @@ const articleJsonLd = {
   mainEntityOfPage: articleUrl,
   headline: insight.title,
   description: seoDescription,
-  datePublished: publishedIso,
+  datePublished: actualPublishedIso,
   dateModified: modifiedIso,
   image: [new URL(seoOgImage, Astro.site).toString()],
   author: {

@@ -47,12 +47,14 @@ export const getHomePageQuery = `*[_type == "homePage"][0]{
   "projectTiles": coalesce(projectTiles, [])[]{
     display,
     label,
-    "project": project->{${projectSummaryProjection}}
+    "project": select(coalesce(project->excludeFromHomepage, false) == false => project->{${projectSummaryProjection}})
   },
   "mediaProjects": *[_type == "project" && !(_id in path("drafts.**")) &&
+    coalesce(excludeFromHomepage, false) == false &&
     defined(postCode) && postCode != "" &&
     defined(heroImage.asset->url)]{${projectSummaryProjection}},
   "postcodeProjects": *[_type == "project" && !(_id in path("drafts.**")) &&
+    coalesce(excludeFromHomepage, false) == false &&
     defined(postCode) && postCode != ""]{_id, postCode},
   landingHeading,
   landingText,
@@ -60,7 +62,7 @@ export const getHomePageQuery = `*[_type == "homePage"][0]{
   "heroVideo": heroVideo.asset->{ url, mimeType },
   mobileHeroImage{ altText, decorative, crop, hotspot, asset->{ url, altText, metadata{ dimensions{ width, height } } } },
   "mobileHeroVideo": mobileHeroVideo.asset->{ url, mimeType },
-  "landingFallbackProject": *[_type == "project" && slug.current == "copper-house"][0]{
+  "landingFallbackProject": *[_type == "project" && slug.current == "copper-house" && coalesce(excludeFromHomepage, false) == false][0]{
     title,
     postCode,
     heroImage{ altText, decorative, crop, hotspot, asset->{ url, altText, metadata{ dimensions{ width, height } } } }
@@ -232,6 +234,7 @@ export const getInsightBySlugQuery = `
   slug,
   title,
   _updatedAt,
+  actualPublishedAt,
   "publishedAt": coalesce(publishedAt, _createdAt),
   seo{
     metaTitle,
