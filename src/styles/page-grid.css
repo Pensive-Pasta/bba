@@ -46,7 +46,7 @@
   position: absolute;
   inset: 0;
   background-image: var(--grid-dot), var(--grid-dot);
-  background-size: var(--image-grid-right-stroke, var(--grid-stroke)) var(--grid-dot-spacing), var(--grid-dot-spacing) var(--grid-stroke);
+  background-size: var(--image-grid-right-stroke, var(--grid-stroke)) var(--grid-dot-spacing), var(--grid-dot-spacing) var(--image-grid-bottom-stroke, var(--grid-stroke));
   background-position: right top, left bottom;
   background-repeat: repeat-y, repeat-x;
   pointer-events: none;
@@ -235,6 +235,26 @@
   display: flow-root;
   padding-bottom: var(--site-gutter);
   border-bottom: var(--grid-stroke) solid transparent;
+}
+
+/* Studio ends without a horizontal rule; keep its internal dividers and spacing. */
+#studio-page .content-separators > .content-block-row:last-child {
+  background-image: none;
+}
+@media (max-width: 767.98px) {
+  #studio-page .image-grid-cell:last-child { --image-grid-bottom-stroke: 0px; }
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  #studio-page .image-grid-cell:nth-child(2n + 1):nth-last-child(-n + 2),
+  #studio-page .image-grid-cell:nth-child(2n + 1):nth-last-child(-n + 2) ~ .image-grid-cell {
+    --image-grid-bottom-stroke: 0px;
+  }
+}
+@screen lg {
+  #studio-page .image-grid-cell:nth-child(4n + 1):nth-last-child(-n + 4),
+  #studio-page .image-grid-cell:nth-child(4n + 1):nth-last-child(-n + 4) ~ .image-grid-cell {
+    --image-grid-bottom-stroke: 0px;
+  }
 }
 .contact-intro {
   position: relative;

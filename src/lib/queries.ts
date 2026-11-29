@@ -214,6 +214,10 @@ export const getInsightPageQuery = `*[_type == "insightPage"][0]{
 
 const insightCondition = `_type == "insight" && !(_id in path("drafts.**")) && defined(slug.current)`;
 
+export const getYouTubeThumbnailUrlsQuery = `*[(${caseStudyCondition}) || (${insightCondition})]{
+  "urls": coalesce(contentBlocks[_type == "youtubeVideoBlock"].url, [])
+}`;
+
 export const getInsightsQuery = `*[${insightCondition}] | order(publishedAt desc){
   _id,
   title,

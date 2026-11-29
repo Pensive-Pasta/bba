@@ -16,3 +16,10 @@ const { title, tabs } = Astro.props as { title: string; tabs: string[] };
   </div>
   <div class="page-grid-description"><slot name="introduction" /></div>
 </div>
+
+<style>
+  .page-grid-header {
+    background-image: none;
+    border-bottom: 0;
+  }
+</style>

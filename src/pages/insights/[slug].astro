@@ -7,6 +7,7 @@ import { getInsightBySlugQuery, getInsightsQuery } from "../../lib/queries";
 import { isPublicInsight } from "../../lib/publicContent";
 import { canonicalUrl } from "../../lib/deployment";
 import type { Insight } from "../../types/Insight";
+import { isRenderable } from "../../lib/contentBlocks";
 import {
   findFirstImageUrl,
   portableTextToPlainText,
@@ -26,6 +27,10 @@ export async function getStaticPaths() {
 
 const insight = await sanity.fetch(getInsightBySlugQuery, { slug });
 if (!isPublicInsight(insight)) throw new Error(`Published Insight is unavailable or has an invalid slug: ${slug}`);
+
+// The usual first half-width block sits beside the heading. A leading video
+// spans both columns, so it must start below the heading instead.
+const startsWithVideo = (insight.contentBlocks ?? []).find(isRenderable)?._type === "youtubeVideoBlock";
 
 const seoTitle = resolveSeoTitle(insight.seo?.metaTitle, `${insight.title} | Insights | ${SITE_TITLE_SUFFIX}`);
 const seoDescription = resolveSeoDescription(
@@ -87,7 +92,7 @@ const articleJsonLd = {
     <p class="text-sm mb-12 px-4 md:px-8">
       <time datetime={publishedIso}>{new Date(insight.publishedAt).toLocaleDateString("en-GB", {timeZone: "Europe/London"})}</time>
     </p>
-    <div class="content-separators mt-12 md:-mt-32">
+    <div class:list={["content-separators mt-12", { "md:-mt-32": !startsWithVideo }]}>
       <ContentBlock blocks={insight.contentBlocks} />
     </div>
   </article>

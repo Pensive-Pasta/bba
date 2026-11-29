@@ -1,63 +1,69 @@
 ---
-import { Image } from "astro:assets";
 import { randomUUID } from "node:crypto";
 import { youtubeVideoId } from "../lib/youtube";
+import { getYouTubeThumbnail } from "../lib/youtubeThumbnail";
 import type { YouTubeVideoBlock } from "../types/YouTubeVideo";
 
 interface Props {
   url?: YouTubeVideoBlock["url"];
   caption?: YouTubeVideoBlock["caption"];
-  alignment?: "left" | "right";
 }
 
-const { url, caption, alignment = "right" } = Astro.props;
+const { url, caption } = Astro.props;
 const videoId = youtubeVideoId(url);
+const thumbnail = videoId ? await getYouTubeThumbnail(videoId) : null;
 const title = typeof caption === "string" ? caption.trim() : "";
 const id = `youtube-${randomUUID()}`;
-const alignmentClass = alignment === "right" ? "md:ml-auto md:mr-0" : "md:mr-auto md:ml-0";
 ---
 
 {videoId && (
-  <section class={`w-full md:w-1/2 px-4 md:px-8 mb-12 ${alignmentClass}`} aria-label={title || "YouTube video"}>
-    <figure>
-      <bba-youtube data-video-id={videoId} data-video-title={title || "YouTube video"}>
-        <div class="youtube-frame" data-youtube-frame>
-          <button type="button" class="youtube-load" data-youtube-load aria-describedby={`${id}-privacy`} aria-label={title ? `Load YouTube video: ${title}` : "Load YouTube video"}>
-            <Image src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`} alt="" width={480} height={360} format="webp" loading="lazy" decoding="async" />
-            <span class="youtube-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M8 4v16l13-8z" /></svg></span>
-            <span class="youtube-load-label">Load YouTube video</span>
-          </button>
+  <section class="w-full mb-12" aria-label={title || "YouTube video"}>
+    <bba-youtube data-video-id={videoId} data-video-title={title || "YouTube video"}>
+      <figure class="min-w-0 px-4 md:px-8">
+        <div class="youtube-frame">
+          <div class="youtube-thumbnail" data-youtube-thumbnail>
+            {thumbnail && <img src={thumbnail.src} alt="" width={thumbnail.width} height={thumbnail.height} loading="lazy" decoding="async" />}
+            <button type="button" class="youtube-load" data-youtube-load aria-label={title ? `Play YouTube video: ${title}` : "Play YouTube video"} aria-controls={`${id}-privacy`} aria-expanded="false">
+              <span class="youtube-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M8 4v16l13-8z" /></svg></span>
+            </button>
+          </div>
+          <div class="youtube-player" data-youtube-player hidden />
+          <div id={`${id}-privacy`} class="youtube-consent" data-youtube-consent role="group" aria-label="YouTube video privacy" hidden>
+            <div class="w-full max-w-lg">
+              <p id={`${id}-notice`} class="text-sm md:text-base font-light">
+                Loading connects to YouTube (Google), which may use cookies and process your data.
+                <a href="https://policies.google.com/privacy" class="underline underline-offset-4">Privacy policy</a>.
+                Reload or leave this page to remove the player.
+              </p>
+              <div class="mt-3 flex flex-wrap gap-3">
+                <button type="button" class="youtube-choice" data-youtube-accept aria-describedby={`${id}-notice`}>Accept &amp; play</button>
+                <button type="button" class="youtube-choice" data-youtube-cancel>Cancel</button>
+              </div>
+            </div>
+          </div>
         </div>
-        <p id={`${id}-privacy`} class="mt-2 text-sm md:text-base font-light" data-youtube-notice>
-          By selecting “Load YouTube video”, you agree to connect to YouTube, which may use cookies and process your data. This choice applies to this video only.
-          <a href="https://policies.google.com/privacy" class="underline underline-offset-4">Google privacy policy</a>.
-          Use “Stop video” to remove the player.
-        </p>
-        <div class="youtube-controls">
-          <button type="button" class="youtube-stop text-sm md:text-base underline underline-offset-4" data-youtube-stop hidden>Stop video</button>
-        </div>
-      </bba-youtube>
-      {title && <figcaption class="mt-2 text-sm md:text-base font-light">{title}</figcaption>}
-      <noscript><p class="mt-2 text-sm md:text-base">JavaScript is needed to load this player. <a href={`https://www.youtube.com/watch?v=${videoId}`} class="underline underline-offset-4">Watch on YouTube</a>.</p></noscript>
-    </figure>
+        {title && <figcaption class="mt-2 text-sm md:text-base font-light break-words">{title}</figcaption>}
+        <noscript><p class="mt-2 text-sm md:text-base">JavaScript is needed to load this player. <a href={`https://www.youtube.com/watch?v=${videoId}`} class="underline underline-offset-4">Watch on YouTube</a>.</p></noscript>
+      </figure>
+    </bba-youtube>
   </section>
 )}
 
 <style>
   bba-youtube { display: block; }
-  .youtube-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--primary-color, #191919); }
-  .youtube-load { position: absolute; inset: 0; width: 100%; height: 100%; color: white; background: #191919; cursor: pointer; }
-  .youtube-load img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .youtube-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #191919; }
+  .youtube-thumbnail, .youtube-player, .youtube-load { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .youtube-thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .youtube-load { color: white; cursor: pointer; }
   .youtube-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: rgba(0, 0, 0, 0.85); }
-  .youtube-load-label { position: absolute; bottom: 0; inset-inline: 0; padding: 0.75rem; font-size: 1rem; background: rgba(0, 0, 0, 0.85); }
   .youtube-load:hover .youtube-play { background: #000; }
   .youtube-load:focus-visible { outline: 3px solid white; outline-offset: -6px; }
-  /* Reserve the control row so loading/stopping never moves following content. */
-  .youtube-controls { min-height: 44px; margin-top: 0.5rem; }
-  .youtube-stop { min-height: 44px; }
-  .youtube-stop[hidden] { display: none; }
-  .youtube-stop:focus-visible, bba-youtube a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-  .youtube-frame :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .youtube-consent { position: absolute; inset: 0; z-index: 1; display: flex; align-items: safe center; justify-content: center; overflow: auto; padding: 1rem; color: white; background: rgba(0, 0, 0, 0.92); }
+  .youtube-choice { min-height: 44px; padding: 0.5rem 1rem; border: 1px solid currentColor; font-size: 0.875rem; }
+  .youtube-choice:hover { color: #191919; background: white; }
+  bba-youtube [hidden] { display: none; }
+  .youtube-choice:focus-visible, bba-youtube a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .youtube-player :global(iframe) { width: 100%; height: 100%; border: 0; }
 </style>
 
 <script>
