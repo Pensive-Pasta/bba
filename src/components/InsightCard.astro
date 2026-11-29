@@ -1,5 +1,7 @@
 ---
-const { title, slug, type, publishedAt } = Astro.props;
+import { squareProjectImage } from "../lib/heroMedia";
+const { title, slug, type, publishedAt, image } = Astro.props;
+const imageUrl = squareProjectImage(image);
 
 const fallbackColor =
   type === "thinking"
@@ -22,10 +24,14 @@ const formattedDate = new Date(publishedAt)
   href={`/insights/${slug.current}`}
   class="group block relative overflow-hidden aspect-square"
 >
-  <div class={`absolute inset-0 z-0 ${fallbackColor}`}></div>
+  {imageUrl && <div class="absolute inset-0 z-0">
+    <img src={imageUrl} alt="" loading="lazy" decoding="async" width="800" height="800"
+      class="w-full h-full object-cover transition-all duration-500 filter grayscale group-hover:grayscale-0 group-focus-visible:grayscale-0 ease-in-out" />
+  </div>}
+  <div class={`absolute inset-0 z-10 ${fallbackColor} ${imageUrl ? "opacity-95 group-hover:opacity-0 group-focus-visible:opacity-0 mix-blend-multiply transition-opacity duration-500" : ""}`}></div>
 
   <div
-    class="relative z-10 flex flex-col justify-between h-full text-white p-4"
+    class="relative z-20 flex flex-col justify-between h-full text-white p-4"
   >
     <div class="flex justify-between items-start">
       <span class="text-xl line-clamp-3 mr-4 font-light">{title}</span>

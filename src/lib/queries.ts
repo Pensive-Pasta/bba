@@ -225,6 +225,13 @@ export const getInsightsQuery = `*[${insightCondition}] | order(publishedAt desc
   title,
   slug,
   type,
+  "image": (contentBlocks[_type in ["imageBlock", "galleryBlock"]].images[])[defined(asset->url)][0]{
+    altText,
+    decorative,
+    crop,
+    hotspot,
+    asset->{ url, altText, metadata{ dimensions{ width, height } } }
+  },
   "publishedAt": coalesce(publishedAt, _createdAt)
 }`;
 

@@ -1,4 +1,7 @@
 ---
+// Keep styles page-owned: the lazy lightbox module stays cached across Astro navigation.
+import "photoswipe/style.css";
+import "../styles/gallery-lightbox.css";
 import ImageBlock from "./ImageBlock.astro";
 import TextBlock from "./TextBlock.astro";
 import GalleryBlock from "./GalleryBlock.astro";

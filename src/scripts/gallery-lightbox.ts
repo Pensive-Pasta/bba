@@ -1,6 +1,4 @@
 import PhotoSwipeLightbox from "photoswipe/lightbox";
-import "photoswipe/style.css";
-import "../styles/gallery-lightbox.css";
 import { galleryTapAction } from "./gallery-lightbox-actions";
 
 const captionText = (element?: HTMLElement) =>

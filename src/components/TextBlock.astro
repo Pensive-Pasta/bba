@@ -17,8 +17,18 @@ const html = toHTML(content, {
     block: {
       h2: ({ children }) =>
         `<h2 class="text-xl md:text-2xl text-primary font-bold mt-8 mb-4 first:mt-0">${children}</h2>`,
-      normal: ({ children }) =>
-        `<p class="text-lg md:text-xl text-primary font-light break-words hyphens-none mb-4 last:mb-0">${children}</p>`,
+      normal: ({ children, value, index }) => {
+        const text = value.children.map((span) => span.text || "").join("");
+        const link = value.markDefs?.find((mark) => mark._type === "link" &&
+          value.children.every((span) =>
+            !span.text?.trim() || span.marks?.includes(mark._key)));
+        const href = typeof link?.href === "string" ? link.href.trim() : "";
+        if ((index === content.length - 1 || /^\s*>/.test(text)) && href && uriLooksSafe(href)) {
+          const label = text.replace(/^\s*>\s*/, "").trim();
+          return `<a href="${escapeHTML(href)}" class="block text-lg md:text-xl font-normal w-fit md:mb-10 underline underline-offset-4 decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">&gt; ${escapeHTML(label)}</a>`;
+        }
+        return `<p class="text-lg md:text-xl text-primary font-light break-words hyphens-none mb-4 last:mb-0">${children}</p>`;
+      },
     },
     marks: {
       strong: ({ children }) =>

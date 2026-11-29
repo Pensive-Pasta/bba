@@ -1,5 +1,6 @@
 ---
 import { imageAlt } from "../lib/imageAlt";
+import { gallerySlide } from "../lib/gallery";
 interface ImageData {
   asset: { url: string; altText?: string; metadata?: { dimensions?: { width: number; height: number } } };
   altText?: string;
@@ -33,26 +34,40 @@ const widthClass = hasLarge ? "md:w-[65vw]" : "md:w-1/2";
 ---
 
 <section class={`w-full ${widthClass} px-4 md:px-8 mb-12 ${alignmentClass}`}>
-  <div class="flex gap-4">
+  <bba-editorial-gallery class="flex gap-4">
     {
-      images.filter((img) => img?.asset?.url).map((img) => (
-        <figure class={`flex-1 ${classForSize(img.size as any)}`}>
-          <img
-            src={img.asset?.url}
-            alt={imageAlt(img)}
-            width={img.asset.metadata?.dimensions?.width}
-            height={img.asset.metadata?.dimensions?.height}
-            class="w-full h-auto object-cover"
-            loading="lazy"
-            decoding="async"
-          />
-          {img.caption && (
-            <figcaption class="mt-2 text-lg">
-              {img.caption}
-            </figcaption>
-          )}
-        </figure>
-      ))
+      images.filter((img) => img?.asset?.url).map((img) => {
+        const slide = gallerySlide(img);
+        const alt = imageAlt(img);
+        return (
+          <figure class={`flex-1 ${classForSize(img.size as any)}`}>
+            <a href={slide?.lightbox || img.asset.url} data-gallery-image={slide ? true : undefined} data-astro-reload
+              data-pswp-width={slide?.lightboxWidth} data-pswp-height={slide?.lightboxHeight}
+              data-pswp-srcset={slide?.lightboxSrcset}
+              aria-label={alt ? `Enlarge image: ${alt}` : "Enlarge image"}
+              class="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+              <img
+                src={img.asset?.url}
+                alt={alt}
+                width={img.asset.metadata?.dimensions?.width}
+                height={img.asset.metadata?.dimensions?.height}
+                class="w-full h-auto object-cover"
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+            {img.caption && (
+              <figcaption class="mt-2 text-lg">
+                {img.caption}
+              </figcaption>
+            )}
+          </figure>
+        );
+      })
     }
-  </div>
+  </bba-editorial-gallery>
 </section>
+
+<script>
+  import "../scripts/editorial-gallery";
+</script>

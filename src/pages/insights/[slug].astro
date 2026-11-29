@@ -28,9 +28,14 @@ export async function getStaticPaths() {
 const insight = await sanity.fetch(getInsightBySlugQuery, { slug });
 if (!isPublicInsight(insight)) throw new Error(`Published Insight is unavailable or has an invalid slug: ${slug}`);
 
-// The usual first half-width block sits beside the heading. A leading video
-// spans both columns, so it must start below the heading instead.
-const startsWithVideo = (insight.contentBlocks ?? []).find(isRenderable)?._type === "youtubeVideoBlock";
+const blocks = (insight.contentBlocks ?? []).filter(isRenderable);
+const firstBlock = blocks[0];
+// Full-width media starts below the introduction; ordinary images and text
+// share a row with the breadcrumbs, regardless of the heading's height.
+const startsFullWidth = firstBlock?._type === "youtubeVideoBlock" ||
+  (firstBlock?._type === "galleryBlock" && firstBlock.presentation === "editorial");
+const introduction = startsFullWidth ? [] : blocks.slice(0, 1);
+const body = blocks.slice(introduction.length);
 
 const seoTitle = resolveSeoTitle(insight.seo?.metaTitle, `${insight.title} | Insights | ${SITE_TITLE_SUFFIX}`);
 const seoDescription = resolveSeoDescription(
@@ -83,18 +88,63 @@ const articleJsonLd = {
     { name: insight.title, path: `/insights/${slug}/` },
   ]}
 >
-  <article class="site-frame pb-20 page-header-clearance">
-    <div class="mb-4 px-4 md:px-8 md:w-1/2">
-      <Breadcrumbs parentLabel="Insights" parentHref="/insights/" title={insight.title} />
+  <article class="site-frame pb-20">
+    <div class="insight-introduction page-grid-header">
+      <header class="insight-information focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        tabindex="0" role="region" aria-labelledby="insight-title">
+        <Breadcrumbs parentLabel="Insights" parentHref="/insights/" title={insight.title} />
+        <h1 id="insight-title" class="text-3xl md:text-4xl font-bold">{insight.title}</h1>
+        <p class="text-sm">
+          <time datetime={publishedIso}>{new Date(insight.publishedAt).toLocaleDateString("en-GB", {timeZone: "Europe/London"}).replace(/\//g, ".")}</time>
+        </p>
+      </header>
+      {introduction.length > 0 && <div class="insight-intro-content">
+        <ContentBlock blocks={introduction} />
+      </div>}
     </div>
-    <h1 class="text-3xl md:text-4xl font-bold mb-4 px-4 md:px-8 md:w-1/2">
-      {insight.title}
-    </h1>
-    <p class="text-sm mb-12 px-4 md:px-8">
-      <time datetime={publishedIso}>{new Date(insight.publishedAt).toLocaleDateString("en-GB", {timeZone: "Europe/London"})}</time>
-    </p>
-    <div class:list={["content-separators mt-12", { "md:-mt-32": !startsWithVideo }]}>
-      <ContentBlock blocks={insight.contentBlocks} />
-    </div>
+    {body.length > 0 && <div class="insight-editorial content-separators">
+      <ContentBlock blocks={body} startIndex={introduction.length} />
+    </div>}
   </article>
 </BaseLayout>
+
+<style>
+  .insight-introduction {
+    align-items: start;
+    min-height: 0;
+    padding-block: var(--site-gutter);
+    background-color: transparent;
+  }
+  .insight-information {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-width: 0;
+    padding-inline: var(--site-gutter);
+  }
+  .insight-intro-content { min-width: 0; }
+  .insight-intro-content :global(.content-block-row > section) {
+    width: 100%;
+    margin: 0;
+    padding-inline: var(--site-gutter);
+  }
+  .insight-editorial :global(.content-block-row) {
+    padding-top: var(--site-gutter);
+    padding-bottom: 0;
+  }
+  .insight-editorial :global(.content-block-row > section) {
+    margin-bottom: 0;
+    padding-bottom: var(--site-gutter);
+  }
+  @media (min-width: 768px) {
+    .insight-introduction { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .insight-information {
+      position: sticky;
+      top: calc(var(--site-header-height) + var(--site-gutter));
+      max-height: calc(100dvh - var(--site-header-height) - 2 * var(--site-gutter));
+      overflow-y: auto;
+    }
+  }
+</style>
