@@ -1,3 +1,5 @@
+const youtubeVideoBlockProjection = `_type == "youtubeVideoBlock" => { url, caption }`;
+
 // Shared by the existing Project, Insight and Studio block arrays.
 const galleryBlockProjection = `
 _type == "galleryBlock" => {
@@ -115,6 +117,7 @@ export const getProjectBySlugQuery = `
     },
     // textBlock
     _type == "textBlock" => { content },
+    ${youtubeVideoBlockProjection},
     ${galleryBlockProjection}
   },
       credits[] {
@@ -244,6 +247,7 @@ export const getInsightBySlugQuery = `
       }
     },
     _type == "textBlock" => { content },
+    ${youtubeVideoBlockProjection},
     ${galleryBlockProjection}
   }
 }

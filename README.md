@@ -216,3 +216,48 @@ All commands are run from the root of the project, from a terminal:
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+
+## YouTube content blocks
+
+Project and Insight `contentBlocks` support `youtubeVideoBlock` alongside the existing
+text, image and gallery blocks. Both detail queries project `url` and `caption`; the shared
+`ContentBlock.astro` renderer preserves array order and alternating alignment. Leading
+Project text still goes into the introduction; a video starts the remaining media flow.
+Invalid/missing video URLs are omitted like other unfinished blocks.
+
+In Sanity, add **YouTube Video** in **Content Blocks** (Project: **Case Study** tab),
+paste a `https://www.youtube.com/watch?v=7RHrlLThTTo` or
+`https://youtu.be/7RHrlLThTTo` link, optionally add a caption and drag the block into place.
+The preview shows the caption and video ID. Query/share parameters are accepted, but only
+the validated video ID reaches the player; timestamps and playlists are not carried over.
+URL parsing must stay in sync with `bba-cms/schemaTypes/youtubeUrl.js`.
+
+`YouTubeVideo.astro` uses the existing half-width desktop/full-width mobile layout, gutters
+and caption style. The 16:9 frame reserves space before and after loading. Astro downloads
+and optimises `i.ytimg.com` thumbnails at build time and serves lazy WebP images from this
+site, avoiding visitor requests to Google before activation. Builds therefore need access
+to YouTube's thumbnail host as well as Sanity. No YouTube API or player script is added.
+
+The existing consent cookie and banner control **Google Analytics only**. Analytics
+acceptance does not authorise YouTube, and rejecting analytics does not prevent a visitor
+from explicitly requesting a video. Each player has an inline privacy notice and a native
+**Load YouTube video** button: activation is a separate choice for that video only. It
+creates one `youtube-nocookie.com` iframe, moves focus into it and starts playback where
+browser policy permits. **Stop video** removes that iframe and returns focus to the load
+button. It does not clear third-party cookies or undo data already sent. No video choice
+is stored, shared across embeds, or carried to another page. Astro navigation disconnects
+and unloads players. Without JavaScript a direct YouTube link remains available.
+
+Privacy-enhanced mode is not a blanket promise of cookie compliance. The inline notice
+links to Google's privacy policy; keep the CMS Legal Information page's description of
+third-party video processing consistent with this behaviour before launch. See
+[YouTube's embed guidance](https://support.google.com/youtube/answer/171780?hl=en-GB) and
+[the ICO's consent guidance](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/how-do-we-manage-consent-in-practice/).
+
+Deploy both the Studio schema changes and the Astro frontend before publishing a video
+block. Publish the edited document and rebuild the static frontend to make the video live.
+No content migration or extra environment variables are needed.
+
+Checks: `npm test`, `npm run check`, `npm run build`. The YouTube tests cover URL handling,
+query fields, editor order/introduction boundaries, no player before interaction,
+independent embeds, stop/reload, focus transfer and custom-element disconnection.

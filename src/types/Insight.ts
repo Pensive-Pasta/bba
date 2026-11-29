@@ -1,3 +1,5 @@
+import type { ContentBlock } from "./StudioPage";
+
 export interface Insight {
   _id?: string;
   title: string;
@@ -6,4 +8,5 @@ export interface Insight {
   };
   type: "news" | "projects" | "thinking";
   publishedAt: string;
+  contentBlocks?: ContentBlock[];
 }

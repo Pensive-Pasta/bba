@@ -1,4 +1,5 @@
 import type { HeroImage, HeroVideo } from "./HeroMedia";
+import type { ContentBlock } from "./StudioPage";
 
 export interface Project {
   _id?: string;
@@ -18,4 +19,5 @@ export interface Project {
   heroImage?: HeroImage;
   heroVideo?: HeroVideo;
   imageUrl?: string;
+  contentBlocks?: ContentBlock[];
 }

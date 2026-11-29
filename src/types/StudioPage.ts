@@ -1,5 +1,6 @@
 import type { PortableTextBlock } from "@portabletext/types";
 import type { GalleryBlock } from "./Gallery";
+import type { YouTubeVideoBlock } from "./YouTubeVideo";
 
 export interface ImageBlockImage {
   altText?: string;
@@ -22,7 +23,7 @@ export interface TextBlock {
   content: any;
 }
 
-export type ContentBlock = ImageBlock | TextBlock | GalleryBlock;
+export type ContentBlock = ImageBlock | TextBlock | GalleryBlock | YouTubeVideoBlock;
 
 export interface Person {
   name?: string;
