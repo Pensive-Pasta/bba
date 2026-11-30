@@ -3,8 +3,11 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import ContentBlock from "../ContentBlock.astro";
 import PeopleGrid from "../PeopleGrid.astro";
 import StudioHeader from "../StudioHeader.astro";
+import NextPageLink from "../NextPageLink.astro";
 import TextBlock from "../TextBlock.astro";
 import { studioIntroduction } from "../../lib/studioIntroduction";
+import { normaliseText } from "../../utils/normaliseText";
+import type { PortableTextBlock } from "@portabletext/types";
 import {
   portableTextToPlainText,
   resolveSeoTitle,
@@ -14,17 +17,32 @@ import {
 } from "../../lib/seo";
 
 const { studioPage } = Astro.props;
+const title = studioPage?.title?.trim() || "Studio";
+const profile = studioIntroduction(studioPage.profileBlocks, "Profile");
+// Keep the existing text renderer and typography for the plain-text Intro.
+if (studioPage.intro != null) {
+  profile.introduction = [{
+    _type: "textBlock",
+    content: normaliseText(studioPage.intro).map<PortableTextBlock>((text) => ({
+      _type: "block",
+      style: "normal",
+      markDefs: [],
+      children: [{ _type: "span", text, marks: [] }],
+    })),
+  }];
+}
+const peopleBlocks = studioPage.peopleBlocks ?? [{ _type: "textBlock", content: studioPage.peopleIntro }];
 const sections = [
-  { key: "profile", ...studioIntroduction(studioPage.profileBlocks, "Profile") },
-  { key: "people", ...studioIntroduction([{ _type: "textBlock", content: studioPage.peopleIntro }], "People") },
+  { key: "profile", ...profile },
+  { key: "people", ...studioIntroduction(peopleBlocks, "People") },
   { key: "values", ...studioIntroduction(studioPage.valuesBlocks, "Values") },
   { key: "awards", ...studioIntroduction(studioPage.awardsBlocks, "Awards") },
 ];
 
-const metaTitle = resolveSeoTitle(studioPage?.seo?.metaTitle, `Studio | ${SITE_TITLE_SUFFIX}`);
+const metaTitle = resolveSeoTitle(studioPage?.seo?.metaTitle, `${title} | ${SITE_TITLE_SUFFIX}`);
 const metaDescription = resolveSeoDescription(
   studioPage?.seo?.metaDescription,
-  portableTextToPlainText(studioPage?.profileBlocks),
+  studioPage?.intro ?? portableTextToPlainText(studioPage?.profileBlocks),
   "Meet our team, discover our values, and explore the profile of Butcher Bayley Architects, a RIBA Chartered Practice."
 );
 const ogImage = resolveSeoImage(studioPage?.seo?.ogImage);
@@ -41,7 +59,7 @@ const ogImage = resolveSeoImage(studioPage?.seo?.ogImage);
   ]}
 >
   <StudioHeader
-    title="Studio"
+    title={title}
     tabs={sections.map(({ key }) => key)}
   >
     <div slot="introduction">
@@ -51,12 +69,7 @@ const ogImage = resolveSeoImage(studioPage?.seo?.ogImage);
             {introduction.map((block) => <TextBlock content={block.content!} alignment="right" embedded />)}
           </div>
           {index === 0 && (
-            <a
-              href="/work"
-              class="text-lg md:text-xl w-fit md:mb-10 underline underline-offset-4 decoration-2"
-            >
-              &gt; Work
-            </a>
+            <NextPageLink link={studioPage?.featuredPage} fallback="/work" />
           )}
         </div>
       ))}
@@ -66,7 +79,8 @@ const ogImage = resolveSeoImage(studioPage?.seo?.ogImage);
   <section id="studio-page">
     {sections.map(({ key, body, startIndex }, index) => (
       <div id={key} class:list={["site-frame w-full min-w-0 content-separators", { "site-frame--fluid": key === "people", hidden: index !== 0 }]}>
-        {key === "people" ? <PeopleGrid people={studioPage.people} /> : <ContentBlock blocks={body} startIndex={startIndex} />}
+        <ContentBlock blocks={body} startIndex={startIndex} />
+        {key === "people" && <PeopleGrid people={studioPage.people} />}
       </div>
     ))}
   </section>

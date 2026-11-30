@@ -4,7 +4,6 @@ import { imageAlt } from "./imageAlt.ts";
 
 export interface LandingContent {
   landingHeading?: string | null;
-  landingText?: string | null;
   heroImage?: HeroImage | null;
   heroVideo?: HeroVideo | null;
   mobileHeroImage?: HeroImage | null;
@@ -42,6 +41,5 @@ export function landingMedia(content: LandingContent | null | undefined) {
     videos,
     fallbackProject: !hasConfiguredMedia && fallback ? content?.landingFallbackProject : undefined,
     heading: content?.landingHeading?.trim() || "Progressive places\nfor living, working,\nlearning and community.",
-    text: content?.landingText?.trim() || "",
   };
 }

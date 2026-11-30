@@ -35,7 +35,7 @@ const ogImage = resolveSeoImage(workPage?.seo?.ogImage);
   ]}
 >
   <section id="work-page" class="">
-    <WorkHeader title={workPage.title} description={workPage.description}>
+    <WorkHeader title={workPage.title} description={workPage.description} featuredPage={workPage?.featuredPage}>
       <ProjectFilterControls />
     </WorkHeader>
     <div class="work-results">

@@ -57,7 +57,6 @@ const homePageProjection = `{
     coalesce(excludeFromHomepage, false) == false &&
     defined(postCode) && postCode != ""]{_id, postCode},
   landingHeading,
-  landingText,
   heroImage{ altText, decorative, crop, hotspot, asset->{ url, altText, metadata{ lqip, dimensions{ width, height } } } },
   "heroVideo": heroVideo.asset->{ url, mimeType },
   mobileHeroImage{ altText, decorative, crop, hotspot, asset->{ url, altText, metadata{ lqip, dimensions{ width, height } } } },
@@ -67,10 +66,7 @@ const homePageProjection = `{
     postCode,
     heroImage{ altText, decorative, crop, hotspot, asset->{ url, altText, metadata{ lqip, dimensions{ width, height } } } }
   },
-  featuredPage{
-    pageTitle,
-    pageSlug
-  },
+  featuredPage{ pageSlug },
   seo{
     metaTitle,
     metaDescription,
@@ -83,6 +79,7 @@ export const getHomePageQuery = `*[_type == "homePage"][0]${homePageProjection}`
 const workPageProjection = `{
   title,
   description,
+  featuredPage{ pageSlug },
   "projects": coalesce(projects, [])[]->{${projectSummaryProjection}},
   "indexProjects": *[_type == "project" && !(_id in path("drafts.**")) && includeInWorkIndex == true]{${projectSummaryProjection}},
   seo{
@@ -139,6 +136,9 @@ export const getProjectBySlugQuery = `
 *[${caseStudyCondition} && slug.current == $slug][0]${projectPageProjection}`;
 
 const studioPageProjection = `{
+  title,
+  intro,
+  featuredPage{ pageSlug },
   // Content blocks for sections
   "profileBlocks": coalesce(profileBlocks, [])[]{
     _type,
@@ -194,7 +194,25 @@ const studioPageProjection = `{
     ${galleryBlockProjection}
   },
 
-  // Single text block for People intro
+  "peopleBlocks": peopleBlocks[]{
+    _type,
+    _key,
+    _type == "imageBlock" => {
+      "images": coalesce(images, [])[]{
+        altText,
+        decorative,
+        caption,
+        size,
+        crop,
+        hotspot,
+        asset->{ url, altText, metadata{ dimensions{ width, height } } }
+      }
+    },
+    _type == "textBlock" => { content },
+    ${galleryBlockProjection}
+  },
+
+  // Legacy People intro remains available until People Content is populated.
   "peopleIntro": peopleIntro.content,
 
   // People list
@@ -224,6 +242,7 @@ export const getStudioPageQuery = `*[_type == "studioPage"][0]${studioPageProjec
 const insightsPageProjection = `{
   title,
   description,
+  featuredPage{ pageSlug },
   seo{
     metaTitle,
     metaDescription,
@@ -293,6 +312,7 @@ export const getInsightBySlugQuery = `
 const contactPageProjection = `{
   title,
   description,
+  featuredPage{ pageSlug },
   email,
   tel,
   manchesterTel,

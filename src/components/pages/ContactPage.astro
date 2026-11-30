@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import NextPageLink from "../NextPageLink.astro";
 import { normaliseText } from "../../utils/normaliseText";
 import {
   resolveSeoTitle,
@@ -19,6 +20,7 @@ type Location = {
 type ContactData = {
   title: string;
   description: string;
+  featuredPage?: { pageSlug?: string | null } | null;
   email: string;
   tel: string;
   manchesterTel?: string;
@@ -104,14 +106,17 @@ const ogImage = resolveSeoImage(seo?.ogImage);
       </dl>
     </div>
 
-    {intro.length > 0 && <div>
-      {
-        intro.map((para: string) => (
-          <p class="text-lg md:text-xl leading-normal text-primary mb-8 last:mb-0 font-light">
-            {para.replace(/\n+/g, " ")}
-          </p>
-        ))
-      }
+    {intro.length > 0 && <div class="flex flex-col">
+      <div>
+        {
+          intro.map((para: string) => (
+            <p class="text-lg md:text-xl leading-normal text-primary mb-8 last:mb-0 font-light">
+              {para.replace(/\n+/g, " ")}
+            </p>
+          ))
+        }
+      </div>
+      <NextPageLink link={data?.featuredPage} class="mt-4" />
     </div>}
   </section>
 

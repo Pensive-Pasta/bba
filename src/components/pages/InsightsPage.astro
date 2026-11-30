@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import AnimatedPills from "../AnimatedPills.astro";
 import InsightGrid from "../InsightGrid.astro";
+import NextPageLink from "../NextPageLink.astro";
 import type { Insight } from "../../types/Insight";
 import { normaliseText } from "../../utils/normaliseText";
 import {
@@ -61,12 +62,7 @@ const ogImage = resolveSeoImage(insightPage?.seo?.ogImage);
                 {paragraph}
               </p>
             ))}
-            <a
-              href="/work"
-              class="text-lg md:text-xl w-fit md:mb-10 underline underline-offset-4 decoration-2"
-            >
-              &gt; Work
-            </a>
+            <NextPageLink link={insightPage?.featuredPage} fallback="/work" />
           </div>
         )}
       </div>

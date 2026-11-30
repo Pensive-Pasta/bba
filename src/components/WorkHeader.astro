@@ -1,8 +1,9 @@
 ---
 import type { PageContent } from "../types/PageContent";
+import NextPageLink from "./NextPageLink.astro";
 import { normaliseText } from "../utils/normaliseText";
 
-const { title, description } = Astro.props as PageContent;
+const { title, description, featuredPage } = Astro.props as PageContent;
 
 const introRaw = description;
 const intro = normaliseText(introRaw);
@@ -23,11 +24,6 @@ const intro = normaliseText(introRaw);
         </p>
       ))
     }
-    <a
-      href="/contact"
-      class="text-lg md:text-xl w-fit md:mb-10 underline underline-offset-4 decoration-2"
-    >
-      &gt; Contact
-    </a>
+    <NextPageLink link={featuredPage} fallback="/contact" />
   </div>
 </section>

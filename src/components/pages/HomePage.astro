@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import VisitorLanding from "../VisitorLanding.astro";
 import HomeProjectTile from "../HomeProjectTile.astro";
+import NextPageLink from "../NextPageLink.astro";
 
 import { landingMedia } from "../../lib/landingMedia";
 import { normaliseText } from "../../utils/normaliseText";
@@ -15,12 +16,6 @@ import {
 } from "../../lib/seo";
 
 const { home } = Astro.props;
-
-// Featured link (fallback to /studio)
-const featuredHref = home?.featuredPage?.pageSlug
-  ? `/${home.featuredPage.pageSlug.replace(/^\/+/, "")}`
-  : "/studio";
-const featuredLabel = home?.featuredPage?.pageTitle || "Studio";
 
 const items = homeProjectTiles(home?.projectTiles);
 const mediaProjects = homeProjectCandidates<Project>(home?.mediaProjects).filter((project) =>
@@ -94,12 +89,7 @@ const ogImage = resolveSeoImage(home?.seo?.ogImage);
           </p>
         ))
       }
-      <a
-        href={featuredHref}
-        class="text-lg md:text-xl w-fit mb-4 md:mb-10 underline underline-offset-4 decoration-2"
-      >
-        &gt; {featuredLabel}
-      </a>
+      <NextPageLink link={home?.featuredPage} fallback="/studio" class="mb-4" />
     </div>
   </div>
 </BaseLayout>

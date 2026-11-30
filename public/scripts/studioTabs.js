@@ -19,6 +19,12 @@ function initStudioTabs() {
   });
 }
 
-// Initial run
+// Preview uses ordinary page loads without Astro's client router.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initStudioTabs, { once: true });
+} else {
+  initStudioTabs();
+}
+
 document.addEventListener("astro:page-load", initStudioTabs);
 document.addEventListener("astro:after-swap", initStudioTabs);

@@ -1,0 +1,19 @@
+---
+interface Props {
+  link?: { pageSlug?: string | null } | null;
+  fallback?: string;
+  class?: string;
+}
+
+const { link, fallback, class: className } = Astro.props;
+// Temporary rollout defaults apply only while the link object is unconfigured.
+// Remove fallback props once the existing links have been saved and published.
+const slug = (link == null ? fallback : link.pageSlug)?.trim().replace(/^\/+|\/+$/g, "");
+---
+
+{slug && <a
+  href={`/${slug}`}
+  class:list={["text-lg md:text-xl w-fit md:mb-10 capitalize underline underline-offset-4 decoration-2", className]}
+>
+  &gt; {slug}
+</a>}

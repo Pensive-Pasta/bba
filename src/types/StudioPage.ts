@@ -39,6 +39,8 @@ export interface Person {
 }
 
 export interface StudioPage {
+  intro?: string | null;
+  peopleBlocks?: ContentBlock[] | null;
   profileBlocks: ContentBlock[];
   valuesBlocks: ContentBlock[];
   awardsBlocks: ContentBlock[];
