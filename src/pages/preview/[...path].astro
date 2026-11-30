@@ -1,0 +1,62 @@
+---
+import HomePage from "../../components/pages/HomePage.astro";
+import WorkPage from "../../components/pages/WorkPage.astro";
+import StudioPage from "../../components/pages/StudioPage.astro";
+import InsightsPage from "../../components/pages/InsightsPage.astro";
+import ContactPage from "../../components/pages/ContactPage.astro";
+import LegalPage from "../../components/pages/LegalPage.astro";
+import ProjectPage from "../../components/pages/ProjectPage.astro";
+import InsightPage from "../../components/pages/InsightPage.astro";
+import {getInsightsQuery, previewDocumentQueries} from "../../lib/queries";
+import {previewAccessError, previewClient, previewError, previewHeaders, previewPages, publicDocumentPath} from "../../lib/preview";
+
+export const prerender = false;
+
+const denied = previewAccessError(Astro.cookies);
+if (denied) return denied;
+for (const [name, value] of Object.entries(previewHeaders)) Astro.response.headers.set(name, value);
+
+const path = Astro.params.path?.replace(/\/$/, "") || "";
+const options = {headers: {"Cache-Control": "no-store"}};
+let document;
+let insights = [];
+let type: string;
+let publicPath: string;
+try {
+  const client = previewClient();
+  let id: string | null = null;
+  const direct = /^document\/([A-Za-z0-9_.-]+)$/.exec(path);
+  const detail = /^(work|insights)\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);
+  if (direct) {
+    id = direct[1].replace(/^drafts\./, "");
+  } else if (detail) {
+    id = await client.fetch('*[_type == $type && slug.current == $slug][0]._id', {
+      type: detail[1] === "work" ? "project" : "insight", slug: detail[2],
+    }, options);
+  } else {
+    id = Object.entries(previewPages).find(([, route]) => route === `/${path}`)?.[0] ?? null;
+  }
+  if (!id) return previewError("Preview document not found. Open Preview from Sanity Studio.", 404);
+  type = await client.fetch('*[_id == $id][0]._type', {id}, options);
+  if (!Object.hasOwn(previewDocumentQueries, type)) return previewError("This document has no website preview.", 404);
+  document = await client.fetch(previewDocumentQueries[type], {id}, options);
+  if (!document) return previewError("Preview document not found. It may have been deleted.", 404);
+  if (type === "insightPage") insights = await client.fetch(getInsightsQuery, {}, options);
+  const published = await client.withConfig({perspective: "published"}).fetch(
+    '*[_id == $id][0]{slug}', {id}, options,
+  );
+  publicPath = publicDocumentPath(type, published?.slug?.current);
+} catch {
+  return previewError("Draft content could not be loaded. Check the Sanity preview token and try again.", 503);
+}
+Astro.locals.preview = {publicPath};
+---
+
+{type === "homePage" && <HomePage home={document} />}
+{type === "workPage" && <WorkPage workPage={document} />}
+{type === "studioPage" && <StudioPage studioPage={document} />}
+{type === "insightPage" && <InsightsPage insightPage={document} insights={insights} />}
+{type === "contactPage" && <ContactPage data={document} />}
+{type === "legalPage" && <LegalPage legalPage={document} />}
+{type === "project" && <ProjectPage projectInfo={document} />}
+{type === "insight" && <InsightPage insight={document} />}

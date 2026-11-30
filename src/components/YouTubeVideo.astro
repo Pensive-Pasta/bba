@@ -12,6 +12,10 @@ interface Props {
 const { url, caption } = Astro.props;
 const videoId = youtubeVideoId(url);
 const thumbnail = videoId ? await getYouTubeThumbnail(videoId) : null;
+// New draft videos have no build-generated thumbnail file yet.
+const thumbnailSrc = thumbnail && Astro.locals.preview
+  ? `data:image/jpeg;base64,${Buffer.from(thumbnail.data).toString("base64")}`
+  : thumbnail?.src;
 const title = typeof caption === "string" ? caption.trim() : "";
 const id = `youtube-${randomUUID()}`;
 ---
@@ -22,7 +26,7 @@ const id = `youtube-${randomUUID()}`;
       <figure class="min-w-0 px-4 md:px-8">
         <div class="youtube-frame">
           <div class="youtube-thumbnail" data-youtube-thumbnail>
-            {thumbnail && <img src={thumbnail.src} alt="" width={thumbnail.width} height={thumbnail.height} loading="lazy" decoding="async" />}
+            {thumbnail && <img src={thumbnailSrc} alt="" width={thumbnail.width} height={thumbnail.height} loading="lazy" decoding="async" />}
             <button type="button" class="youtube-load" data-youtube-load aria-label={title ? `Play YouTube video: ${title}` : "Play YouTube video"} aria-controls={`${id}-privacy`} aria-expanded="false">
               <span class="youtube-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M8 4v16l13-8z" /></svg></span>
             </button>

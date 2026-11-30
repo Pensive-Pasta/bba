@@ -1,0 +1,75 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ContentBlock from "../ContentBlock.astro";
+import PeopleGrid from "../PeopleGrid.astro";
+import StudioHeader from "../StudioHeader.astro";
+import TextBlock from "../TextBlock.astro";
+import { studioIntroduction } from "../../lib/studioIntroduction";
+import {
+  portableTextToPlainText,
+  resolveSeoTitle,
+  resolveSeoDescription,
+  resolveSeoImage,
+  SITE_TITLE_SUFFIX,
+} from "../../lib/seo";
+
+const { studioPage } = Astro.props;
+const sections = [
+  { key: "profile", ...studioIntroduction(studioPage.profileBlocks, "Profile") },
+  { key: "people", ...studioIntroduction([{ _type: "textBlock", content: studioPage.peopleIntro }], "People") },
+  { key: "values", ...studioIntroduction(studioPage.valuesBlocks, "Values") },
+  { key: "awards", ...studioIntroduction(studioPage.awardsBlocks, "Awards") },
+];
+
+const metaTitle = resolveSeoTitle(studioPage?.seo?.metaTitle, `Studio | ${SITE_TITLE_SUFFIX}`);
+const metaDescription = resolveSeoDescription(
+  studioPage?.seo?.metaDescription,
+  portableTextToPlainText(studioPage?.profileBlocks),
+  "Meet our team, discover our values, and explore the profile of Butcher Bayley Architects, a RIBA Chartered Practice."
+);
+const ogImage = resolveSeoImage(studioPage?.seo?.ogImage);
+---
+
+<BaseLayout
+  mainClass="page-grid-main"
+  title={metaTitle}
+  description={metaDescription}
+  ogImage={ogImage}
+  breadcrumbs={[
+    { name: "Home", path: "/" },
+    { name: "Studio", path: "/studio/" },
+  ]}
+>
+  <StudioHeader
+    title="Studio"
+    tabs={sections.map(({ key }) => key)}
+  >
+    <div slot="introduction">
+      {sections.map(({ key, introduction }, index) => (
+        <div id={`${key}-intro`} class:list={{ hidden: index !== 0, "flex flex-col": index === 0 }}>
+          <div class:list={["space-y-4", { "mb-4": index === 0 }]}>
+            {introduction.map((block) => <TextBlock content={block.content!} alignment="right" embedded />)}
+          </div>
+          {index === 0 && (
+            <a
+              href="/work"
+              class="text-lg md:text-xl w-fit md:mb-10 underline underline-offset-4 decoration-2"
+            >
+              &gt; Work
+            </a>
+          )}
+        </div>
+      ))}
+    </div>
+  </StudioHeader>
+
+  <section id="studio-page">
+    {sections.map(({ key, body, startIndex }, index) => (
+      <div id={key} class:list={["site-frame w-full min-w-0 content-separators", { "site-frame--fluid": key === "people", hidden: index !== 0 }]}>
+        {key === "people" ? <PeopleGrid people={studioPage.people} /> : <ContentBlock blocks={body} startIndex={startIndex} />}
+      </div>
+    ))}
+  </section>
+
+  <script is:inline type="module" src="/scripts/studioTabs.js"></script>
+</BaseLayout>

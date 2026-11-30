@@ -10,7 +10,8 @@
   const navigation = performance.getEntriesByType("navigation")[0];
   // Memory survives Astro navigation; persistent state is production-only.
   const entered = Boolean(window.__bbaLanding?.entered || (rememberEntry && (stored || history.state?.bbaLandingEntered)));
-  const show = !entered && location.pathname === "/" && !location.hash && navigation?.type !== "back_forward";
+  const isHome = location.pathname === "/" || document.documentElement.dataset.previewHome === "true";
+  const show = !entered && isHome && !location.hash && navigation?.type !== "back_forward";
   window.__bbaLanding = {
     entered: entered || !show,
     enter() {

@@ -6,6 +6,7 @@ import "../styles/visitor-landing.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { ClientRouter } from "astro:transitions";
+import PreviewToolbar from "../components/PreviewToolbar.astro";
 import Seo from "../components/Seo.astro";
 import CookieConsent from "../components/CookieConsent.astro";
 import { SITE_NAME, DEFAULT_SEO_IMAGE } from "../lib/seo";
@@ -31,6 +32,7 @@ const {
   heroImages,
 } = Astro.props;
 
+const preview = Astro.locals.preview;
 const siteOrigin = Astro.site?.toString();
 
 if (!siteOrigin) {
@@ -39,7 +41,7 @@ if (!siteOrigin) {
   );
 }
 
-const canonical = canonicalUrl(canonicalPath || Astro.url.pathname, siteOrigin);
+const canonical = preview ? undefined : canonicalUrl(canonicalPath || Astro.url.pathname, siteOrigin);
 const normalizedSiteOrigin = siteOrigin.replace(/\/$/, "");
 const resolvedOgImage =
   ogImage
@@ -99,9 +101,10 @@ const structuredData = [
 <html
   lang="en"
   data-google-analytics-id="G-BFFV43RLQZ"
-  data-analytics-enabled={String(import.meta.env.PROD && import.meta.env.BBA_ANALYTICS_ENABLED === true)}
-  data-landing-persistence={String(import.meta.env.PROD && import.meta.env.BBA_INDEXING_ENABLED === true)}
+  data-analytics-enabled={String(!preview && import.meta.env.PROD && import.meta.env.BBA_ANALYTICS_ENABLED === true)}
+  data-landing-persistence={String(!preview && import.meta.env.PROD && import.meta.env.BBA_INDEXING_ENABLED === true)}
   data-production-origin={normalizedSiteOrigin}
+  data-preview-home={preview?.publicPath === "/" ? "true" : undefined}
 >
   <head>
     <meta charset="UTF-8" />
@@ -124,8 +127,8 @@ const structuredData = [
       ogImageAlt={ogImageAlt || (resolvedOgImage === new URL(DEFAULT_SEO_IMAGE, siteOrigin).toString() ? "Butcher Bayley Architects logo" : "")}
       canonical={canonical}
       siteOrigin={siteOrigin}
-      robots={robots}
-      jsonLd={structuredData}
+      robots={preview ? "noindex,nofollow" : robots}
+      jsonLd={preview ? [] : structuredData}
     />
     <link
       rel="preload"
@@ -133,13 +136,13 @@ const structuredData = [
       as="font"
       type="font/woff2"
       crossorigin
-    /></head
-  >
-
-  <ClientRouter />
+    />
+    {!preview && <ClientRouter />}
+  </head>
 
   <body class="w-full min-h-screen bg-white flex flex-col">
     <a href="#main-content" class="skip-link">Skip to content</a>
+    {preview && <PreviewToolbar publicPath={preview.publicPath} />}
     <slot name="landing" />
     <Header hideMenu={hideMenu} />
     <main id="main-content" tabindex="-1" class:list={["site-main flex-1 min-w-0", mainClass]}>

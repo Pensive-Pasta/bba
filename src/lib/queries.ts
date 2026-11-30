@@ -41,7 +41,7 @@ export const projectSummaryProjection = `
   "imageUrl": heroImage.asset->url
 `;
 
-export const getHomePageQuery = `*[_type == "homePage"][0]{
+const homePageProjection = `{
   title,
   intro,
   "projectTiles": coalesce(projectTiles, [])[]{
@@ -78,7 +78,9 @@ export const getHomePageQuery = `*[_type == "homePage"][0]{
   }
 }`;
 
-export const getWorkPageQuery = `*[_type == "workPage"][0]{
+export const getHomePageQuery = `*[_type == "homePage"][0]${homePageProjection}`;
+
+const workPageProjection = `{
   title,
   description,
   "projects": coalesce(projects, [])[]->{${projectSummaryProjection}},
@@ -90,10 +92,11 @@ export const getWorkPageQuery = `*[_type == "workPage"][0]{
   }
 }`;
 
+export const getWorkPageQuery = `*[_type == "workPage"][0]${workPageProjection}`;
+
 export const getCaseStudiesQuery = `*[${caseStudyCondition}]{${projectSummaryProjection}}`;
 
-export const getProjectBySlugQuery = `
-*[${caseStudyCondition} && slug.current == $slug][0]{
+const projectPageProjection = `{
   ${projectSummaryProjection},
   heroImage{ altText, decorative, crop, hotspot, asset->{ url, altText, metadata{ lqip, dimensions{ width, height } } } },
   "altText": heroImage.altText,
@@ -115,6 +118,8 @@ export const getProjectBySlugQuery = `
         decorative,
         caption,
         size,
+        crop,
+        hotspot,
         asset->{ url, altText, metadata{ dimensions{ width, height } } }
       }
     },
@@ -130,7 +135,10 @@ export const getProjectBySlugQuery = `
 }
 `;
 
-export const getStudioPageQuery = `*[_type == "studioPage"][0]{
+export const getProjectBySlugQuery = `
+*[${caseStudyCondition} && slug.current == $slug][0]${projectPageProjection}`;
+
+const studioPageProjection = `{
   // Content blocks for sections
   "profileBlocks": coalesce(profileBlocks, [])[]{
     _type,
@@ -141,6 +149,8 @@ export const getStudioPageQuery = `*[_type == "studioPage"][0]{
         decorative,
         caption,
         size,
+        crop,
+        hotspot,
         asset->{ url, altText, metadata{ dimensions{ width, height } } }
       }
     },
@@ -157,6 +167,8 @@ export const getStudioPageQuery = `*[_type == "studioPage"][0]{
         decorative,
         caption,
         size,
+        crop,
+        hotspot,
         asset->{ url, altText, metadata{ dimensions{ width, height } } }
       }
     },
@@ -173,6 +185,8 @@ export const getStudioPageQuery = `*[_type == "studioPage"][0]{
         decorative,
         caption,
         size,
+        crop,
+        hotspot,
         asset->{ url, altText, metadata{ dimensions{ width, height } } }
       }
     },
@@ -205,7 +219,9 @@ export const getStudioPageQuery = `*[_type == "studioPage"][0]{
   }
 }`;
 
-export const getInsightPageQuery = `*[_type == "insightPage"][0]{
+export const getStudioPageQuery = `*[_type == "studioPage"][0]${studioPageProjection}`;
+
+const insightsPageProjection = `{
   title,
   description,
   seo{
@@ -214,6 +230,8 @@ export const getInsightPageQuery = `*[_type == "insightPage"][0]{
     ogImage{ altText, crop, hotspot, asset->{ url, altText, metadata{ dimensions{ width, height } } } }
   }
 }`;
+
+export const getInsightPageQuery = `*[_type == "insightPage"][0]${insightsPageProjection}`;
 
 const insightCondition = `_type == "insight" && !(_id in path("drafts.**")) && defined(slug.current)`;
 
@@ -236,8 +254,7 @@ export const getInsightsQuery = `*[${insightCondition}] | order(publishedAt desc
   "publishedAt": coalesce(publishedAt, _createdAt)
 }`;
 
-export const getInsightBySlugQuery = `
-*[${insightCondition} && slug.current == $slug][0]{
+const insightPageProjection = `{
   _id,
   slug,
   title,
@@ -258,6 +275,8 @@ export const getInsightBySlugQuery = `
         decorative,
         caption,
         size,
+        crop,
+        hotspot,
         asset->{ url, altText, metadata{ dimensions{ width, height } } }
       }
     },
@@ -268,8 +287,10 @@ export const getInsightBySlugQuery = `
 }
 `;
 
-export const getContactPageQuery = `
-*[_type=="contactPage"][0]{
+export const getInsightBySlugQuery = `
+*[${insightCondition} && slug.current == $slug][0]${insightPageProjection}`;
+
+const contactPageProjection = `{
   title,
   description,
   email,
@@ -287,8 +308,10 @@ export const getContactPageQuery = `
 }
 `;
 
-export const getLegalPageQuery = `
-*[_type=="legalPage"][0]{
+export const getContactPageQuery = `
+*[_type=="contactPage"][0]${contactPageProjection}`;
+
+const legalPageProjection = `{
   title,
   lastUpdated,
   body,
@@ -299,3 +322,19 @@ export const getLegalPageQuery = `
   }
 }
 `;
+
+export const getLegalPageQuery = `
+*[_type=="legalPage"][0]${legalPageProjection}`;
+
+// The authenticated drafts perspective resolves draft references too. Preview
+// deliberately fetches by ID without public route/readiness restrictions.
+export const previewDocumentQueries: Record<string, string> = {
+  homePage: `*[_type == "homePage" && _id == $id][0]${homePageProjection}`,
+  workPage: `*[_type == "workPage" && _id == $id][0]${workPageProjection}`,
+  studioPage: `*[_type == "studioPage" && _id == $id][0]${studioPageProjection}`,
+  insightPage: `*[_type == "insightPage" && _id == $id][0]${insightsPageProjection}`,
+  contactPage: `*[_type == "contactPage" && _id == $id][0]${contactPageProjection}`,
+  legalPage: `*[_type == "legalPage" && _id == $id][0]${legalPageProjection}`,
+  project: `*[_type == "project" && _id == $id][0]${projectPageProjection}`,
+  insight: `*[_type == "insight" && _id == $id][0]${insightPageProjection}`,
+};

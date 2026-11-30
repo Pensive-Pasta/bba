@@ -1,0 +1,149 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ContentBlock from "../ContentBlock.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import { canonicalUrl } from "../../lib/deployment";
+import { isRenderable } from "../../lib/contentBlocks";
+import {
+  findFirstImageUrl,
+  portableTextToPlainText,
+  resolveSeoTitle,
+  resolveSeoDescription,
+  resolveSeoImage,
+  SITE_NAME,
+  SITE_TITLE_SUFFIX,
+} from "../../lib/seo";
+
+const { insight } = Astro.props;
+const slug = insight.slug?.current?.trim() || "";
+
+const blocks = (insight.contentBlocks ?? []).filter(isRenderable);
+const firstBlock = blocks[0];
+// Full-width media starts below the introduction; ordinary images and text
+// share a row with the breadcrumbs, regardless of the heading's height.
+const startsFullWidth = firstBlock?._type === "youtubeVideoBlock" ||
+  (firstBlock?._type === "galleryBlock" && firstBlock.presentation === "editorial");
+const introduction = startsFullWidth ? [] : blocks.slice(0, 1);
+const body = blocks.slice(introduction.length);
+
+const seoTitle = resolveSeoTitle(insight.seo?.metaTitle, `${insight.title} | Insights | ${SITE_TITLE_SUFFIX}`);
+const seoDescription = resolveSeoDescription(
+  insight.seo?.metaDescription,
+  portableTextToPlainText(insight.contentBlocks),
+  `Read ${insight.title} from ${SITE_NAME}.`
+);
+const seoOgImage = resolveSeoImage(
+  insight.seo?.ogImage,
+  findFirstImageUrl(insight.contentBlocks)
+);
+const publishedIso = new Date(insight.publishedAt).toISOString();
+const actualPublishedIso = new Date(insight.actualPublishedAt || insight.publishedAt).toISOString();
+const modifiedIso = new Date(insight._updatedAt || insight.publishedAt).toISOString();
+const articleUrl = canonicalUrl(`/insights/${slug}/`, Astro.site!.toString());
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": `${articleUrl}#article`,
+  mainEntityOfPage: articleUrl,
+  headline: insight.title,
+  description: seoDescription,
+  datePublished: actualPublishedIso,
+  dateModified: modifiedIso,
+  image: [new URL(seoOgImage, Astro.site).toString()],
+  author: {
+    "@type": "Organization",
+    "@id": `${Astro.site!.origin}/#organization`,
+    name: SITE_NAME,
+  },
+  publisher: {
+    "@type": "Organization",
+    "@id": `${Astro.site!.origin}/#organization`,
+    name: SITE_NAME,
+  },
+};
+---
+
+<BaseLayout
+  mainClass="page-grid-main page-grid-main--md"
+  title={seoTitle}
+  description={seoDescription}
+  ogType="article"
+  ogImage={seoOgImage}
+  ogImageAlt={insight.seo?.ogImage?.asset?.url ? insight.seo.ogImage.altText : insight.contentBlocks?.flatMap((block: any) => block.images || []).find((image: any) => image.asset?.url)?.altText}
+  jsonLd={articleJsonLd}
+  breadcrumbs={[
+    { name: "Home", path: "/" },
+    { name: "Insights", path: "/insights/" },
+    { name: insight.title, path: `/insights/${slug}/` },
+  ]}
+>
+  <bba-editorial-gallery class="block">
+  <article class="site-frame">
+    <div class="insight-introduction page-grid-header">
+      <header class="insight-information focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        tabindex="0" role="region" aria-labelledby="insight-title">
+        <Breadcrumbs parentLabel="Insights" parentHref="/insights/" title={insight.title} />
+        <h1 id="insight-title" class="text-3xl md:text-4xl font-bold">{insight.title}</h1>
+        <p class="text-sm">
+          <time datetime={publishedIso}>{new Date(insight.publishedAt).toLocaleDateString("en-GB", {timeZone: "Europe/London"}).replace(/\//g, ".")}</time>
+        </p>
+      </header>
+      {introduction.length > 0 && <div class="insight-intro-content">
+        <ContentBlock blocks={introduction} />
+      </div>}
+    </div>
+    {body.length > 0 && <div class="insight-editorial content-separators">
+      <ContentBlock blocks={body} startIndex={introduction.length} />
+    </div>}
+  </article>
+  </bba-editorial-gallery>
+  <script>
+    import "../../scripts/editorial-gallery";
+  </script>
+</BaseLayout>
+
+<style>
+  .insight-introduction {
+    align-items: start;
+    min-height: 0;
+    padding-block: var(--site-gutter);
+    background-color: transparent;
+  }
+  .insight-information {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-width: 0;
+    padding-inline: var(--site-gutter);
+  }
+  .insight-intro-content { min-width: 0; }
+  .insight-intro-content :global(.content-block-row > section) {
+    width: 100%;
+    margin: 0;
+    padding-inline: var(--site-gutter);
+  }
+  .insight-editorial :global(.content-block-row) {
+    padding-top: var(--site-gutter);
+    padding-bottom: 0;
+  }
+  .insight-editorial :global(.content-block-row > section) {
+    margin-bottom: 0;
+    padding-bottom: var(--site-gutter);
+  }
+  .insight-introduction:last-child,
+  .insight-editorial :global(.content-block-row:last-child) {
+    background-image: none;
+    border-bottom: 0;
+  }
+  @media (min-width: 768px) {
+    .insight-introduction { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .insight-information {
+      position: sticky;
+      top: calc(var(--site-header-height) + var(--site-gutter));
+      max-height: calc(100dvh - var(--site-header-height) - 2 * var(--site-gutter));
+      overflow-y: auto;
+    }
+  }
+</style>

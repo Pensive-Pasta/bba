@@ -1,0 +1,49 @@
+---
+const {publicPath} = Astro.props as {publicPath: string};
+---
+
+<aside class="preview-toolbar" aria-label="Draft preview">
+  <span>Draft preview <span class="preview-note">· Saved changes, not published</span></span>
+  <button type="button" data-preview-refresh>Refresh</button>
+  <form method="post" action="/preview/exit" data-astro-reload>
+    <input type="hidden" name="returnTo" value={publicPath} />
+    <button type="submit">Exit preview</button>
+  </form>
+</aside>
+
+<script>
+  // Astro can hoist component scripts into public pages too.
+  if (document.querySelector(".preview-toolbar")) {
+  // Full document loads avoid Astro's public-page navigation cache and retain
+  // draft mode only on supported preview routes. Files and external links stay unchanged.
+  document.querySelector("[data-preview-refresh]")?.addEventListener("click", () => window.location.reload());
+  function previewLink(anchor: HTMLAnchorElement) {
+    const raw = anchor.getAttribute("href") || "";
+    if (raw.startsWith("#") || anchor.hasAttribute("download")) return;
+    const url = new URL(anchor.href, window.location.href);
+    if (url.origin !== window.location.origin && url.origin !== document.documentElement.dataset.productionOrigin) return;
+    if (/^\/(?:work|studio|insights|contact|legal)?\/?$/.test(url.pathname) ||
+        /^\/(work|insights)\/[a-z0-9]+(?:-[a-z0-9]+)*\/?$/.test(url.pathname)) {
+      url.pathname = `/preview${url.pathname}`;
+      url.host = window.location.host;
+      url.protocol = window.location.protocol;
+      anchor.href = url.toString();
+    }
+    anchor.setAttribute("data-astro-reload", "");
+  }
+  for (const anchor of document.querySelectorAll<HTMLAnchorElement>("a[href]")) previewLink(anchor);
+  // Homepage tiles can be inserted after the initial render.
+  document.addEventListener("click", (event) => {
+    const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
+    if (anchor) previewLink(anchor);
+  }, true);
+  }
+</script>
+
+<style>
+  .preview-toolbar { position: fixed; inset: auto 0 0; z-index: 10000; display: flex; align-items: center; justify-content: center; gap: 1rem; padding: .6rem 1rem; background: #17212b; color: white; font: 13px/1.4 system-ui, sans-serif; box-shadow: 0 -1px 8px #0002; }
+  .preview-toolbar button { text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .preview-toolbar button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+  .preview-toolbar form { display: contents; }
+  @media (max-width: 540px) { .preview-note { display: none; } }
+</style>
