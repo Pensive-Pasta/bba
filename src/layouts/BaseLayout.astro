@@ -152,6 +152,10 @@ const structuredData = [
     {!hideCookieConsent && <CookieConsent />}
     <script>
       import { initCookieConsent } from "../scripts/cookie-consent";
+      import { prepareSwappedHeroVideo } from "../scripts/hero-video";
+
+      // Register on every entry page, including pages without a project hero.
+      document.addEventListener("astro:after-swap", prepareSwappedHeroVideo);
       initCookieConsent();
     </script>
   </body>

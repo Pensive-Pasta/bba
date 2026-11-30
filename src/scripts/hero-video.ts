@@ -27,12 +27,27 @@ export function setupVideoReveal(video: HTMLVideoElement, signal: AbortSignal, c
   return hide;
 }
 
+// Astro 7.0's ClientRouter adopts DOMParser-created media without initialising
+// its media stack in some browsers. Re-create only the swapped hero video in
+// the live document, before initHeroVideo attaches any listeners.
+// https://github.com/withastro/astro/pull/17603
+export function prepareSwappedHeroVideo() {
+  const video = document.querySelector<HTMLVideoElement>("[data-hero-media] video");
+  if (!video) return;
+  const fresh = document.createElement("video");
+  for (const attribute of video.attributes) fresh.setAttribute(attribute.name, attribute.value);
+  fresh.innerHTML = video.innerHTML;
+  video.replaceWith(fresh);
+}
+
 // Adopt the browser-selected source; keep one video across responsive changes.
 export function initHeroVideo(root: HTMLElement) {
   const video = root.querySelector<HTMLVideoElement>("video");
   const button = root.querySelector<HTMLButtonElement>("[data-hero-playback]");
   if (!video || !button || root.dataset.videoReady) return;
   root.dataset.videoReady = "true";
+  // Also cover native <source> selection, which bypasses the src assignment below.
+  video.muted = true;
 
   const events = new AbortController();
   const options = { signal: events.signal };
@@ -81,7 +96,6 @@ export function initHeroVideo(root: HTMLElement) {
     if (!video!.paused) return;
     const attempt = generation;
     if (!video!.hasAttribute("src") && !video!.querySelector("source")) {
-      video!.muted = true;
       video!.src = selected;
     }
     try {
