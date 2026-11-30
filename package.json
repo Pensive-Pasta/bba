@@ -17,7 +17,7 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/netlify": "8.0.0",
+    "@astrojs/netlify": "8.1.0",
     "@astrojs/sitemap": "^3.6.0",
     "@portabletext/react": "^3.2.1",
     "@portabletext/to-html": "^2.0.14",

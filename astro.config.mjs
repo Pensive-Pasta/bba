@@ -9,7 +9,7 @@ const deployment = resolveDeployment({ ...loadEnv(process.env.NODE_ENV || "produ
 export default defineConfig({
   site: deployment.siteOrigin,
   output: "static",
-  adapter: netlify({ imageCDN: false }),
+  adapter: netlify({ imageCDN: false, devFeatures: { edgeFunctions: false } }),
   vite: {
     define: {
       "import.meta.env.BBA_INDEXING_ENABLED": JSON.stringify(deployment.allowIndexing),
