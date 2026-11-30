@@ -21,7 +21,7 @@ const formattedDate = new Date(publishedAt)
 ---
 
 <a
-  href={`/insights/${slug.current}`}
+  href={`/insights/${slug.current.trim()}`}
   class="group block relative overflow-hidden aspect-square"
 >
   {imageUrl && <div class="absolute inset-0 z-0">

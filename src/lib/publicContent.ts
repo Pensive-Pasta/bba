@@ -13,5 +13,5 @@ export interface PublicInsight {
 // Callers fetch the published perspective. Only technical route safety is
 // checked here; article copy and display dates never decide publication.
 export function isPublicInsight(insight: PublicInsight | null | undefined): boolean {
-  return Boolean(insight && !insight._id?.startsWith("drafts.") && validPublicSlug(insight.slug?.current));
+  return Boolean(insight && !insight._id?.startsWith("drafts.") && validPublicSlug(insight.slug?.current?.trim()));
 }

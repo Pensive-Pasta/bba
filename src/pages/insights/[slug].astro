@@ -22,10 +22,14 @@ const { slug } = Astro.params;
 
 export async function getStaticPaths() {
   const insights: Insight[] = await sanity.fetch(getInsightsQuery);
-  return insights.filter((insight) => isPublicInsight(insight)).map((insight) => ({ params: { slug: insight.slug.current } }));
+  return insights.filter((insight) => isPublicInsight(insight)).map((insight) => ({
+    params: { slug: insight.slug.current.trim() },
+    props: { sanitySlug: insight.slug.current },
+  }));
 }
 
-const insight = await sanity.fetch(getInsightBySlugQuery, { slug });
+// Keep the original CMS value for lookup while generating a clean public URL.
+const insight = await sanity.fetch(getInsightBySlugQuery, { slug: Astro.props.sanitySlug });
 if (!isPublicInsight(insight)) throw new Error(`Published Insight is unavailable or has an invalid slug: ${slug}`);
 
 const blocks = (insight.contentBlocks ?? []).filter(isRenderable);
