@@ -1,2 +1,74 @@
 [build.environment]
   NODE_VERSION = "24"
+
+# Legacy WordPress pages and project case studies.
+[[redirects]]
+  from = "/bba/"
+  to = "/studio/"
+  status = 301
+
+[[redirects]]
+  from = "/our-projects/"
+  to = "/work/"
+  status = 301
+
+[[redirects]]
+  from = "/our-process/"
+  to = "/process/"
+  status = 301
+
+[[redirects]]
+  from = "/stories/"
+  to = "/insights/"
+  status = 301
+
+[[redirects]]
+  from = "/privacy-policy/"
+  to = "/legal/"
+  status = 301
+
+[[redirects]]
+  from = "/terms-conditions/"
+  to = "/legal/"
+  status = 301
+
+[[redirects]]
+  from = "/projects/copper-house-cambridge/"
+  to = "/work/copper-house/"
+  status = 301
+
+[[redirects]]
+  from = "/projects/green-croft/"
+  to = "/work/eastcroft/"
+  status = 301
+
+[[redirects]]
+  from = "/projects/cornerstone-barnack-peterborough-lincolnshire/"
+  to = "/work/pitch-view/"
+  status = 301
+
+[[redirects]]
+  from = "/projects/woodlands-sport-pavilion-nene-park-trust-peterborough/"
+  to = "/work/woodlands-pavilion/"
+  status = 301
+
+[[redirects]]
+  from = "/projects/western-park-leicester/"
+  to = "/work/western-park/"
+  status = 301
+
+# Historical articles consolidated into their project case studies.
+[[redirects]]
+  from = "/copper-house-cambridge-extension-wins-riba-east-architect-award/"
+  to = "/work/copper-house/"
+  status = 301
+
+[[redirects]]
+  from = "/woodlands-sports-pavilion-planning-approval-submitted/"
+  to = "/work/woodlands-pavilion/"
+  status = 301
+
+[[redirects]]
+  from = "/butcher-bayley-architects-appointed-to-20-home-passivhaus-development-in-western-park-leicester/"
+  to = "/work/western-park/"
+  status = 301
