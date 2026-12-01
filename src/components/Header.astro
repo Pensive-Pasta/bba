@@ -134,7 +134,7 @@ const legalUrl = "/legal";
     const { signal } = controller;
     navWindow.__bbaNavController = controller;
 
-    const setMenuState = (isOpen: boolean) => {
+    const setMenuState = (isOpen: boolean, focusFirstLink = false) => {
       const changed = menuToggle.getAttribute("aria-expanded") !== String(isOpen);
       mobileMenu.classList.toggle("hidden", !isOpen);
       mobileMenu.setAttribute("aria-hidden", String(!isOpen));
@@ -159,8 +159,10 @@ const legalUrl = "/legal";
         document.querySelector<HTMLElement>("main")?.toggleAttribute("inert", isOpen);
         document.querySelector<HTMLElement>("footer")?.toggleAttribute("inert", isOpen);
       }
-      if (changed && isOpen) mobileMenu.querySelector<HTMLAnchorElement>("a")?.focus();
-      if (changed && !isOpen && mobileMenu.contains(document.activeElement)) menuToggle.focus();
+      if (changed && isOpen && focusFirstLink) {
+        mobileMenu.querySelector<HTMLAnchorElement>("a")?.focus({ preventScroll: true });
+      }
+      if (changed && !isOpen) menuToggle.focus({ preventScroll: true });
     };
 
     const closeMenu = () => setMenuState(false);
@@ -169,7 +171,8 @@ const legalUrl = "/legal";
       "click",
       (event) => {
         event.preventDefault();
-        setMenuState(mobileMenu.classList.contains("hidden"));
+        // Keyboard and assistive-technology clicks have no pointer click count.
+        setMenuState(mobileMenu.classList.contains("hidden"), event.detail === 0);
       },
       { signal }
     );
@@ -184,8 +187,13 @@ const legalUrl = "/legal";
         if (event.key === "Escape") closeMenu();
         if (event.key !== "Tab" || menuToggle.getAttribute("aria-expanded") !== "true") return;
         const links = Array.from(mobileMenu.querySelectorAll<HTMLAnchorElement>("a[href]"));
+        const first = links[0] || menuToggle;
         const last = links.at(-1) || menuToggle;
-        if (event.shiftKey && document.activeElement === menuToggle) {
+        // Safari may leave focus outside the menu after a pointer activation.
+        if (!mobileMenu.contains(document.activeElement) && document.activeElement !== menuToggle) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        } else if (event.shiftKey && document.activeElement === menuToggle) {
           event.preventDefault();
           last.focus();
         } else if (!event.shiftKey && document.activeElement === last) {
